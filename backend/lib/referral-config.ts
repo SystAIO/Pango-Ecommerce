@@ -10,7 +10,7 @@ export const DEFAULT_REFERRAL_CONFIG: ReferralConfig = {
   code: "PANGO10",
   label: "Referral discount",
   percent: 10,
-  active: false,
+  active: true,
 };
 
 function str(value: unknown, fallback: string, max: number): string {

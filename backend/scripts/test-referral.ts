@@ -19,7 +19,7 @@ check("matching code gives 10%", referralDiscount(config, "my10", 1000) === 100)
 check("wrong code gives 0", referralDiscount(config, "OTHER", 1000) === 0);
 check("inactive code gives 0", referralDiscount({ ...config, active: false }, "MY10", 1000) === 0);
 check("percent is clamped", mergeReferralConfig({ percent: 500 }).percent === 100);
-check("defaults are inactive", DEFAULT_REFERRAL_CONFIG.active === false);
+check("defaults are active", DEFAULT_REFERRAL_CONFIG.active === true);
 
 console.log(`\n${failures === 0 ? "REFERRAL OK" : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

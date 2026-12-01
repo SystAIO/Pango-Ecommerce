@@ -102,7 +102,7 @@ function LoginForm() {
         </div>
 
         <div className="p-6 text-center text-sm text-gray-600 border-t border-gray-100 mt-6">
-          Don't have an account? <Link href="/signup" className="text-orange-600 font-bold hover:underline">Sign Up</Link>
+          Don't have an account? <Link href={`/signup?next=${encodeURIComponent(safeNext)}`} className="text-orange-600 font-bold hover:underline">Sign Up</Link>
         </div>
       </div>
     </div>

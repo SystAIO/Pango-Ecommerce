@@ -13,13 +13,22 @@ const SignupPage = () => {
   const [error, setError] = useState("");
   const { signup } = useAuth();
   const router = useRouter();
+  // Where to land after signup + email verification. Defaults to the homepage;
+  // a checkout visit passes ?next=/checkout so the cart journey resumes.
+  const [next] = useState(() => {
+    if (typeof window === "undefined") return "/";
+    const value = new URLSearchParams(window.location.search).get("next") || "";
+    return value.startsWith("/") && !value.startsWith("//") ? value : "/";
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     try {
       await signup(name, email, password);
-      router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+      router.push(
+        `/verify-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
+      );
     } catch (err: any) {
       setError(err.message);
     }
@@ -98,11 +107,11 @@ const SignupPage = () => {
         </form>
 
         <div className="px-6 pb-6">
-          <GoogleButton />
+          <GoogleButton next={next === "/" ? undefined : next} />
         </div>
 
         <div className="p-6 text-center text-sm text-gray-600 border-t border-gray-100 mt-6">
-          Already have an account? <Link href="/login" className="text-orange-600 font-bold hover:underline">Sign In</Link>
+          Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-orange-600 font-bold hover:underline">Sign In</Link>
         </div>
       </div>
     </div>

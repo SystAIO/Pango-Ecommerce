@@ -220,7 +220,7 @@ export default function CartPage() {
                   <p className="text-[11px] font-semibold text-slate-600">
                     Login to see items from your existing bag and wishlist.
                   </p>
-                  <Link href="/login?next=/cart" className="text-[11px] font-black uppercase text-rose-600 hover:underline">
+                  <Link href="/login?next=/checkout" className="text-[11px] font-black uppercase text-rose-600 hover:underline">
                     Login now
                   </Link>
                 </div>

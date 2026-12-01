@@ -9,6 +9,8 @@ function VerifyForm() {
   const params = useSearchParams();
   const router = useRouter();
   const email = params.get("email") ?? "";
+  const nextParam = params.get("next") ?? "";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,7 +31,7 @@ function VerifyForm() {
         setError(data.error || "Could not verify your email");
         return;
       }
-      router.push("/?verified=1");
+      router.push(next === "/" ? "/?verified=1" : next);
     } catch {
       setError("Could not verify your email. Please try again.");
     } finally {
