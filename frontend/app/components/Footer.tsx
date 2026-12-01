@@ -90,9 +90,9 @@ const CATEGORY_LINKS = [
 const PAYMENT_METHODS = ["UPI", "Razorpay", "COD", "RuPay", "Net Banking"];
 
 const SOCIALS = [
-  { label: "Instagram", href: "#", name: "instagram" },
+  { label: "Instagram", href: SITE.instagram, name: "instagram" },
   { label: "LinkedIn", href: "#", name: "linkedin" },
-  { label: "Facebook", href: "#", name: "facebook" },
+  { label: "Facebook", href: SITE.facebook, name: "facebook" },
   { label: "X", href: "#", name: "x" },
   { label: "YouTube", href: "#", name: "youtube" },
 ];
@@ -155,6 +155,9 @@ export default function Footer() {
             </h3>
             <a href={`mailto:${SITE.email}`} className="mt-3 block text-sm font-semibold text-white transition-colors hover:text-orange-400">
               {SITE.email}
+            </a>
+            <a href={`tel:+${SITE.whatsappNumber}`} className="mt-1.5 block text-sm font-semibold text-white transition-colors hover:text-orange-400">
+              {SITE.phoneDisplay}
             </a>
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#c9c6c0]">
               Pango Apparels, {SITE.address}
@@ -275,6 +278,8 @@ export default function Footer() {
                 <a
                   key={label}
                   href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noreferrer" : undefined}
                   aria-label={label}
                   className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#e8e6e3] transition-all hover:border-orange-500 hover:bg-orange-500/10 hover:text-orange-400"
                 >

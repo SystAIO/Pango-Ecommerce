@@ -30,16 +30,21 @@ export const SITE = {
   about:
     "Pango Apparels is a winterwear brand for everyday Indian winters. Fleece-lined hoodies, puffer jackets, heavyweight tees, denim and knitwear — cut and stitched for real life, priced honestly, with free delivery on orders over ₹1,999, 30-day size exchanges and a support team that actually answers. Gift wrapping and bulk orders with GST billing available.",
 
-  phoneDisplay: "+91 7992430183",
+  phoneDisplay: "+91 8877729992",
   /** Digits only, E.164 without the +, for wa.me links. */
-  whatsappNumber: "917992430183",
-  email: "chandansaricreative@gmail.com",
-  address: "Shyamdih, Katras Baazar, Dhanbad, Jharkhand 828114",
+  whatsappNumber: "918877729992",
+  email: "enquiry@pangoapparels.com",
+  address: "Godhar power house, Dhanbad, Jharkhand 826001",
+
+  /** Social profiles used in the footer. */
+  instagram:
+    "https://www.instagram.com/pangoapparels?dmpr=MW1kMHAyeGxxYXl3NQ%3D%3D&utm_source=qr",
+  facebook: "https://www.facebook.com/share/153Ha4Ydf7K/?mibextid=wwXIfr",
 
   /** City and state on their own, for places that have room for less than the full address. */
   city: "Dhanbad",
   state: "Jharkhand",
-  pincode: "828114",
+  pincode: "826001",
 
   /** Four promises shown in the trust strip under the hero. */
   highlights: [

@@ -315,9 +315,9 @@ Current contact details:
 
 | | |
 | --- | --- |
-| Phone / WhatsApp | +91 7992430183 |
-| Email | chandansaricreative@gmail.com |
-| Office | Shyamdih, Katras Baazar, Dhanbad, Jharkhand 828114 |
+| Phone / WhatsApp | +91 8877729992 |
+| Email | enquiry@pangoapparels.com |
+| Office | Godhar power house, Dhanbad, Jharkhand 826001 |
 
 `SITE` also exposes `city`, `state` and `pincode` separately, which the
 address forms use as placeholders â€” so those follow the real location too rather
