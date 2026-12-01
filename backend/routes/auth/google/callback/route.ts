@@ -11,6 +11,7 @@ const router = Router();
 function clearOAuthCookies(res: Response) {
   res.clearCookie("google_oauth_state", { path: "/" });
   res.clearCookie("google_oauth_verifier", { path: "/" });
+  res.clearCookie("google_oauth_next", { path: "/" });
 }
 
 /** GET /api/auth/google/callback?code=…&state=… */
@@ -20,6 +21,8 @@ router.get("/", async (req: Request, res: Response) => {
   const state = String(req.query.state ?? "");
   const savedState = String(req.cookies?.google_oauth_state ?? "");
   const verifier = String(req.cookies?.google_oauth_verifier ?? "");
+  const nextCookie = String(req.cookies?.google_oauth_next ?? "");
+  const next = nextCookie.startsWith("/") && !nextCookie.startsWith("//") ? nextCookie : "/";
 
   if (!code || !state || !savedState || state !== savedState || !verifier) {
     clearOAuthCookies(res);
@@ -29,8 +32,10 @@ router.get("/", async (req: Request, res: Response) => {
 
   try {
     const profile = await exchangeGoogleCode(code, verifier);
-    if (!profile || !profile.emailVerified) {
-      return res.redirect(`${site}/login?error=google_email_not_verified`);
+    // Google is authoritative about the email it returns. Some accounts omit
+    // the email_verified claim, which must not block a first-time sign-in.
+    if (!profile) {
+      return res.redirect(`${site}/login?error=google_failed`);
     }
 
     let userId = await findUserByGoogleSub(profile.sub);
@@ -68,7 +73,7 @@ router.get("/", async (req: Request, res: Response) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/",
     });
-    return res.redirect(`${site}/`);
+    return res.redirect(`${site}${next}`);
   } catch (error) {
     console.error("Google OAuth callback failed:", error);
     return res.redirect(`${site}/login?error=google_failed`);

@@ -98,7 +98,7 @@ function LoginForm() {
         </form>
 
         <div className="px-6 pb-6">
-          <GoogleButton />
+          <GoogleButton next={safeNext} />
         </div>
 
         <div className="p-6 text-center text-sm text-gray-600 border-t border-gray-100 mt-6">

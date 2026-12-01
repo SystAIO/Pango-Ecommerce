@@ -17,13 +17,18 @@ const cookieOptions = {
 };
 
 /** GET /api/auth/google/start */
-router.get("/", (_req: Request, res: Response) => {
+router.get("/", (req: Request, res: Response) => {
   const site = String(process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
   if (!isGoogleConfigured()) {
     return res.redirect(`${site}/login?error=google_not_configured`);
   }
   const state = newState();
   const { verifier, challenge } = googlePkce();
+  const next = String(req.query.next ?? "");
+  // Only same-origin paths are honoured after sign-in.
+  if (next.startsWith("/") && !next.startsWith("//")) {
+    res.cookie("google_oauth_next", next, cookieOptions);
+  }
   res.cookie("google_oauth_state", state, cookieOptions);
   res.cookie("google_oauth_verifier", verifier, cookieOptions);
   return res.redirect(googleAuthorizeUrl(state, challenge));

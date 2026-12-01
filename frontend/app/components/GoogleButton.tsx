@@ -1,8 +1,16 @@
 /** Shared Google sign-in button. Links through the backend proxy so cookies stay first-party. */
-export default function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export default function GoogleButton({
+  label = "Continue with Google",
+  next,
+}: {
+  label?: string;
+  /** Same-origin path to return to after Google signs the user in. */
+  next?: string;
+}) {
+  const href = next ? `/api/auth/google/start?next=${encodeURIComponent(next)}` : "/api/auth/google/start";
   return (
     <a
-      href="/api/auth/google/start"
+      href={href}
       className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-blue-500 bg-white py-3 text-sm font-semibold text-[#171512] transition-colors hover:bg-blue-50"
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
