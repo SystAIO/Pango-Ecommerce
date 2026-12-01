@@ -25,6 +25,10 @@ router.get("/", async (req: Request, res: Response) => {
   const next = nextCookie.startsWith("/") && !nextCookie.startsWith("//") ? nextCookie : "/";
 
   if (!code || !state || !savedState || state !== savedState || !verifier) {
+    console.error(
+      "Google OAuth state check failed:",
+      JSON.stringify({ hasCode: Boolean(code), hasState: Boolean(state), hasSavedState: Boolean(savedState), stateMatches: state === savedState, hasVerifier: Boolean(verifier) })
+    );
     clearOAuthCookies(res);
     return res.redirect(`${site}/login?error=google_state`);
   }
@@ -35,6 +39,7 @@ router.get("/", async (req: Request, res: Response) => {
     // Google is authoritative about the email it returns. Some accounts omit
     // the email_verified claim, which must not block a first-time sign-in.
     if (!profile) {
+      console.error("Google OAuth code exchange failed — no profile returned");
       return res.redirect(`${site}/login?error=google_failed`);
     }
 

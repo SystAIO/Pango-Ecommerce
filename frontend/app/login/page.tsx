@@ -10,6 +10,7 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const googleError = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("error");
   const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -45,6 +46,13 @@ function LoginForm() {
           <h2 className="text-2xl font-bold text-gray-900">Welcome Back</h2>
           <p className="text-sm text-gray-500 mt-2">Enter your credentials to access your account</p>
         </div>
+
+        {googleError ? (
+          <div className="mx-5 mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 sm:mx-8">
+            Google sign-in could not complete ({googleError}). Please try again, or sign in with
+            your email and password.
+          </div>
+        ) : null}
 
         <form className="space-y-5 px-5 pb-6 sm:px-8" onSubmit={handleSubmit}>
           {error && (
