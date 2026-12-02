@@ -12,17 +12,38 @@ import { emptyDesign, uid, type DesignState, type Layer, type ShapeKind, type Si
 
 const ACCENT = "#ff5a2a";
 
+/**
+ * Layer anchors (centre of the logo, in % of the canvas). The front chest
+ * anchors sit below the collar and clear of the button placket; the full-front
+ * and back anchors sit inside the large print rectangles defined below.
+ */
 const FRONT_POSITIONS: Record<DesignState["frontPosition"], { x: number; y: number; width: number }> = {
-  left: { x: 36, y: 27, width: 12 },
-  right: { x: 64, y: 27, width: 12 },
-  center: { x: 50, y: 30, width: 18 },
-  full: { x: 50, y: 50, width: 34 },
+  left: { x: 37, y: 33, width: 12 },
+  right: { x: 63, y: 33, width: 12 },
+  center: { x: 50, y: 33, width: 14 },
+  full: { x: 50, y: 68, width: 34 },
 };
 
 const BACK_POSITIONS: Record<"big" | "small", { x: number; y: number; width: number }> = {
-  big: { x: 50, y: 42, width: 34 },
-  small: { x: 50, y: 26, width: 14 },
+  big: { x: 50, y: 55, width: 34 },
+  small: { x: 50, y: 34, width: 14 },
 };
+
+/** Printable rectangles as {left, top, width, height} percentages.
+ *  These are intentionally clear of the collar and the front placket. */
+type Rect = { left: number; top: number; width: number; height: number };
+const PRINT_RECTS = {
+  front: {
+    left: { left: 29, top: 25, width: 16, height: 16 },
+    right: { left: 55, top: 25, width: 16, height: 16 },
+    center: { left: 42, top: 25, width: 16, height: 16 },
+    full: { left: 12.5, top: 41, width: 75, height: 54 },
+  },
+  back: {
+    big: { left: 14, top: 18, width: 72, height: 74 },
+    small: { left: 40, top: 25, width: 20, height: 18 },
+  },
+} satisfies Record<"front" | "back", Record<string, Rect>>;
 
 const TEXT_PRESETS = [
   { label: "Add a heading", content: "YOUR HEADING", size: 26, color: "#14213d" },
@@ -238,9 +259,13 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
 
   /* ── Step 3: editor ── */
   if (!design) return null;
-  const printArea = side === "front"
-    ? FRONT_POSITIONS[design.frontPosition]
-    : design.backPrint === "none" ? null : BACK_POSITIONS[design.backPrint];
+  const printAreas: { rect: Rect; label: string }[] = side === "front"
+    ? design.frontPosition === "full"
+      ? [{ rect: PRINT_RECTS.front.full, label: "Print area" }, { rect: PRINT_RECTS.front.left, label: "Pocket area" }]
+      : [{ rect: PRINT_RECTS.front[design.frontPosition], label: "Print area" }]
+    : design.backPrint === "none"
+      ? []
+      : [{ rect: PRINT_RECTS.back[design.backPrint], label: "Print area" }];
 
   return (
     <div className="fixed inset-0 z-[110] flex flex-col bg-white">
@@ -403,15 +428,17 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
 
           <div className="flex flex-1 items-center justify-center overflow-auto p-4">
             <div ref={canvasRef} className="relative aspect-square w-full max-w-[600px] shrink-0 bg-white shadow-lg" style={{ transform: `scale(${zoom / 100})` }} onPointerDown={() => setActiveId(null)}>
-              <Image src={side === "front" ? color.image : color.backImage} alt={`${product.name} in ${color.name}, ${side} view`} fill sizes="600px" className="object-contain" />
-              {printArea ? (
-                <div className="pointer-events-none absolute border-2 border-dashed border-slate-400/80" style={{ left: `${printArea.x - printArea.width / 2}%`, top: `${printArea.y - 14}%`, width: `${printArea.width}%`, height: "28%" }}>
+              <div className="absolute inset-3">
+                <Image src={side === "front" ? color.image : color.backImage} alt={`${product.name} in ${color.name}, ${side} view`} fill sizes="600px" className="object-contain" />
+              </div>
+              {printAreas.map(({ rect, label }) => (
+                <div key={label} className="pointer-events-none absolute border-2 border-dashed border-slate-400/80" style={{ left: `${rect.left}%`, top: `${rect.top}%`, width: `${rect.width}%`, height: `${rect.height}%` }}>
                   {[[0, 0], [100, 0], [0, 100], [100, 100]].map(([left, top]) => (
-                    <span key={`${left}-${top}`} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-400 bg-white" style={{ left: `${left}%`, top: `${top}%` }} />
+                    <span key={`${left}-${top}`} className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-400 bg-white shadow-sm" style={{ left: `${left}%`, top: `${top}%` }} />
                   ))}
-                  <span className="absolute -top-4 left-0 text-[9px] font-bold text-slate-500">Print area</span>
+                  <span className="absolute -top-4 left-0 bg-white/70 px-1 text-[9px] font-bold text-slate-500">{label}</span>
                 </div>
-              ) : null}
+              ))}
               {layers.map((layer) => (
                 <div
                   key={layer.id}
