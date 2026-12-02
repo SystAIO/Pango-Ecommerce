@@ -1297,7 +1297,7 @@ export default function HomepageEditor() {
             </div>
           </div>
           <div className="mt-4 border-t border-slate-100 pt-4">
-            <Label hint="full control — changes appear on Save changes">Cards in this rail</Label>
+            <Label hint="not used on the storefront — this rail always shows live products with ratings and prices from the catalogue">Cards in this rail</Label>
             <div className="mt-2">
               <CardsEditor
                 cards={sections.feelsGood.cards}

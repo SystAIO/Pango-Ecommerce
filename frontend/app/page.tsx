@@ -107,13 +107,14 @@ export default async function Home() {
     winterRollout: <WinterRollout winterRollout={sections.winterRollout} />,
     trustStrip: <TrustStrip trustStrip={sections.trustStrip} />,
     feelsGood:
-      sections.feelsGood.enabled && (feelsGood.length > 0 || sections.feelsGood.cards.length > 0) ? (
+      sections.feelsGood.enabled && feelsGood.length > 0 ? (
+        // Live catalogue products are used here so cards show the same rating /
+        // purchases badge and struck-through MRP as the rest of the store.
         <ProductRail
           title={sections.feelsGood.title}
           subtitle={sections.feelsGood.subtitle}
           href="/product-page"
           products={feelsGood}
-          cards={sections.feelsGood.cards}
           overlay
         />
       ) : null,
