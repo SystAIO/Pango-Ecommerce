@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowUpRight, Check, CloudUpload, Mic, Minus, Plus, ShieldCheck } from "lucide-react";
-import { qtySlabs, slabFor, type CorporateProduct } from "@/lib/products";
+import { qtyPriceTable, slabIndexFor, type CorporateProduct } from "@/lib/products";
 
 const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
@@ -21,8 +21,8 @@ export default function DesignOrderPanel({ product, onOpenStudio, onAddToCart }:
   const audioInput = useRef<HTMLInputElement>(null);
 
   const total = Object.values(sizeQty).reduce((sum, value) => sum + value, 0);
-  const slab = slabFor(Math.max(total, 2));
-  const perPiece = Math.round(product.basePrice * (1 - slab.discount / 100));
+  const slabIndex = slabIndexFor(Math.max(total, 2));
+  const perPiece = qtyPriceTable[product.slug][slabIndex];
   const items = product.sizes.filter((size) => sizeQty[size.label] > 0).map((size) => ({ size: size.label, quantity: sizeQty[size.label] }));
 
   const readFile = (file: File | undefined, callback: (data: string) => void) => {
@@ -93,19 +93,6 @@ export default function DesignOrderPanel({ product, onOpenStudio, onAddToCart }:
           <div className="h-full rounded-full bg-[#ff5a2a] transition-all" style={{ width: `${Math.min(100, (total / 2) * 100)}%` }} />
         </div>
         <p className="mt-2 text-[11px] text-[var(--muted)]">{total < 2 ? `Choose sizes for ${2 - total} more` : "Minimum order met — you can add more sizes"}</p>
-      </div>
-
-      {/* Bulk discount slabs */}
-      <div className="rounded-xl border border-[var(--line)] bg-white px-4 py-3">
-        <p className="text-[11px] font-extrabold text-[var(--ink)]">Volume discounts</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {qtySlabs.map((option) => (
-            <span key={option.label} className={`rounded-md border px-2 py-1 text-[10px] font-bold ${slab.label === option.label ? "border-[#ff5a2a] bg-orange-50 text-[#ff5a2a]" : "border-slate-200 text-slate-500"}`}>
-              {option.label} · {option.discount}%
-            </span>
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] text-[var(--muted)]">{total} pcs × {inr(perPiece)} = <strong className="text-[var(--ink)]">{inr(total * perPiece)}</strong> · {slab.discount}% off</p>
       </div>
 
       {/* Voice note */}

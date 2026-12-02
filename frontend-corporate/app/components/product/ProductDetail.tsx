@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { CorporateProduct } from "@/lib/products";
 import DesignOrderPanel from "./DesignOrderPanel";
+import QuantityPanel from "./QuantityPanel";
 import DesignStudio from "../studio/DesignStudio";
 import type { DesignState } from "../studio/types";
 import SeeItInAction from "./SeeItInAction";
@@ -30,6 +31,7 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
   const [studioImage, setStudioImage] = useState<string | undefined>();
   const [designPreview, setDesignPreview] = useState<string | null>(null);
   const [toast, setToast] = useState("");
+  const [zoom, setZoom] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
 
   const color = product.colors[colorIndex];
   const savePct = Math.round((1 - product.basePrice / product.mrp) * 100);
@@ -72,7 +74,18 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
           {/* Gallery */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <div className="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-4">
-              <div className="aspect-square w-full overflow-hidden rounded-2xl bg-[var(--soft)]">
+              <div
+                className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[var(--soft)]"
+                onMouseMove={(event) => {
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  setZoom({
+                    x: ((event.clientX - bounds.left) / bounds.width) * 100,
+                    y: ((event.clientY - bounds.top) / bounds.height) * 100,
+                    active: true,
+                  });
+                }}
+                onMouseLeave={() => setZoom((value) => ({ ...value, active: false }))}
+              >
                 <Image
                   key={gallery[galleryIndex]}
                   src={gallery[galleryIndex]}
@@ -80,8 +93,21 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
                   width={1000}
                   height={1000}
                   priority
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-contain transition-transform duration-300"
+                  style={zoom.active ? { transform: "scale(1.35)" } : undefined}
                 />
+                {zoom.active ? (
+                  <div
+                    className="pointer-events-none absolute inset-0 hidden bg-no-repeat lg:block"
+                    style={{
+                      backgroundImage: `url(${gallery[galleryIndex]})`,
+                      backgroundSize: "220% 220%",
+                      backgroundPosition: `${zoom.x}% ${zoom.y}%`,
+                      backgroundColor: "#fff",
+                    }}
+                    aria-hidden
+                  />
+                ) : null}
               </div>
               <button type="button" onClick={() => cycleGallery(-1)} aria-label="Previous image" className="absolute left-6 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-white shadow-md">
                 <ArrowLeft className="h-4 w-4" />
@@ -164,6 +190,8 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
                 ))}
               </div>
             </div>
+
+            <QuantityPanel product={product} />
 
             <DesignOrderPanel
               product={product}

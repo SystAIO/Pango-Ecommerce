@@ -13,15 +13,15 @@ import { emptyDesign, uid, type DesignState, type Layer, type ShapeKind, type Si
 const ACCENT = "#ff5a2a";
 
 const FRONT_POSITIONS: Record<DesignState["frontPosition"], { x: number; y: number; width: number }> = {
-  left: { x: 38, y: 38, width: 14 },
-  right: { x: 62, y: 38, width: 14 },
-  center: { x: 50, y: 38, width: 20 },
-  full: { x: 50, y: 52, width: 36 },
+  left: { x: 36, y: 27, width: 12 },
+  right: { x: 64, y: 27, width: 12 },
+  center: { x: 50, y: 30, width: 18 },
+  full: { x: 50, y: 50, width: 34 },
 };
 
 const BACK_POSITIONS: Record<"big" | "small", { x: number; y: number; width: number }> = {
-  big: { x: 50, y: 46, width: 36 },
-  small: { x: 50, y: 35, width: 14 },
+  big: { x: 50, y: 42, width: 34 },
+  small: { x: 50, y: 26, width: 14 },
 };
 
 const TEXT_PRESETS = [
@@ -403,9 +403,14 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
 
           <div className="flex flex-1 items-center justify-center overflow-auto p-4">
             <div ref={canvasRef} className="relative aspect-square w-full max-w-[600px] shrink-0 bg-white shadow-lg" style={{ transform: `scale(${zoom / 100})` }} onPointerDown={() => setActiveId(null)}>
-              <Image src={color.image} alt={`${product.name} in ${color.name}`} fill sizes="600px" className="object-contain" />
+              <Image src={side === "front" ? color.image : color.backImage} alt={`${product.name} in ${color.name}, ${side} view`} fill sizes="600px" className="object-contain" />
               {printArea ? (
-                <div className="pointer-events-none absolute border-2 border-dashed border-slate-400/70" style={{ left: `${printArea.x - printArea.width / 2}%`, top: `${printArea.y - 14}%`, width: `${printArea.width}%`, height: "28%" }} />
+                <div className="pointer-events-none absolute border-2 border-dashed border-slate-400/80" style={{ left: `${printArea.x - printArea.width / 2}%`, top: `${printArea.y - 14}%`, width: `${printArea.width}%`, height: "28%" }}>
+                  {[[0, 0], [100, 0], [0, 100], [100, 100]].map(([left, top]) => (
+                    <span key={`${left}-${top}`} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-400 bg-white" style={{ left: `${left}%`, top: `${top}%` }} />
+                  ))}
+                  <span className="absolute -top-4 left-0 text-[9px] font-bold text-slate-500">Print area</span>
+                </div>
               ) : null}
               {layers.map((layer) => (
                 <div

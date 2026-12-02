@@ -6,7 +6,10 @@ export type ColorOption = {
   name: string;
   slug: string;
   hex: string;
+  /** Clean garment front (for the product gallery and studio front view). */
   image: string;
+  /** Clean garment back (studio back view). */
+  backImage: string;
 };
 
 export type SizeOption = {
@@ -57,51 +60,69 @@ const sizes: SizeOption[] = [
 
 export const qtySlabs: QtySlab[] = [
   { min: 2, max: 2, label: "2 pcs", discount: 0 },
-  { min: 3, max: 5, label: "3-5 pcs", discount: 5 },
-  { min: 6, max: 10, label: "6-10 pcs", discount: 10 },
-  { min: 11, max: 19, label: "11-19 pcs", discount: 15 },
-  { min: 20, max: 29, label: "20-29 pcs", discount: 18 },
-  { min: 30, max: 49, label: "30-49 pcs", discount: 20 },
-  { min: 50, max: 9999, label: "50+ pcs", discount: 25 },
+  { min: 3, max: 5, label: "3-5 pcs", discount: 12 },
+  { min: 6, max: 10, label: "6-10 pcs", discount: 24 },
+  { min: 11, max: 14, label: "11-14 pcs", discount: 27 },
+  { min: 15, max: 19, label: "15-19 pcs", discount: 28 },
+  { min: 20, max: 29, label: "20-29 pcs", discount: 32 },
+  { min: 30, max: 49, label: "30-49 pcs", discount: 35 },
+  { min: 50, max: 75, label: "50-75 pcs", discount: 39 },
+  { min: 76, max: 9999, label: "76-100 pcs", discount: 43 },
 ];
+
+/** Price per piece at each slab, indexed in the same order as `qtySlabs`. */
+export const qtyPriceTable: Record<CorporateProduct["slug"], number[]> = {
+  tshirts: [761, 672, 577, 557, 546, 519, 494, 462, 430],
+  hoodies: [1120, 986, 851, 818, 806, 762, 728, 683, 638],
+};
+
+export function slabIndexFor(quantity: number): number {
+  const index = qtySlabs.findIndex((slab) => quantity >= slab.min && quantity <= slab.max);
+  return index < 0 ? 0 : index;
+}
 
 export function slabFor(quantity: number): QtySlab {
   return qtySlabs.find((slab) => quantity >= slab.min && quantity <= slab.max) ?? qtySlabs[0];
 }
 
-const c = (name: string, slug: string, hex: string): ColorOption => ({
-  name,
-  slug,
-  hex,
-  image: `/images/products/${slug === "tshirts" ? "tshirt" : "hoodie"}/${slug}.jpg`,
+/** Clean polo garment renders (no baked-in marketing text) for the studio. */
+const tee = (name: string, slug: string, hex: string, fileSlug = slug): ColorOption => ({
+  name, slug, hex,
+  image: `/images/studio/tee-front-${fileSlug}.png`,
+  backImage: `/images/studio/tee-back-${fileSlug}.png`,
 });
 
-/* The colour helper above needs the product folder, so images are declared
-   explicitly below to keep the data readable. */
+/** Clean hoodie renders, front and back. */
+const hoodie = (name: string, slug: string, hex: string): ColorOption => ({
+  name, slug, hex,
+  image: `/images/studio/hoodie-${slug}-front.png`,
+  backImage: `/images/studio/hoodie-${slug}-back.png`,
+});
+
 const tshirtColors: ColorOption[] = [
-  { name: "Black", slug: "black", hex: "#1c1c1e", image: "/images/products/tshirt/black.jpg" },
-  { name: "Navy", slug: "navy", hex: "#1b2f63", image: "/images/products/tshirt/navy.jpg" },
-  { name: "Red", slug: "red", hex: "#c0272d", image: "/images/products/tshirt/red.jpg" },
-  { name: "Gray", slug: "gray", hex: "#a9a9a9", image: "/images/products/tshirt/gray.jpg" },
-  { name: "White", slug: "white", hex: "#f4f4f4", image: "/images/products/tshirt/white.jpg" },
-  { name: "Maroon", slug: "maroon", hex: "#6d1f2e", image: "/images/products/tshirt/maroon.jpg" },
-  { name: "Royal Blue", slug: "royal-blue", hex: "#204a9c", image: "/images/products/tshirt/royal-blue.jpg" },
-  { name: "Orange", slug: "orange", hex: "#e2701e", image: "/images/products/tshirt/orange.jpg" },
-  { name: "Purple", slug: "purple", hex: "#6f3d9c", image: "/images/products/tshirt/purple.jpg" },
-  { name: "Pink", slug: "pink", hex: "#e9a3b8", image: "/images/products/tshirt/pink.jpg" },
-  { name: "Yellow", slug: "yellow", hex: "#e8c327", image: "/images/products/tshirt/yellow.jpg" },
-  { name: "Sky Blue", slug: "sky-blue", hex: "#8fc3e6", image: "/images/products/tshirt/sky-blue.jpg" },
-  { name: "Dark Green", slug: "dark-green", hex: "#1c5237", image: "/images/products/tshirt/dark-green.jpg" },
-  { name: "Lime", slug: "lime", hex: "#9fc62a", image: "/images/products/tshirt/lime.jpg" },
-  { name: "Green", slug: "green", hex: "#2f8a4d", image: "/images/products/tshirt/green.jpg" },
+  tee("Black", "black", "#1c1c1e"),
+  tee("Navy", "navy", "#1b2f63"),
+  tee("Red", "red", "#c0272d"),
+  tee("Gray", "gray", "#a9a9a9"),
+  tee("White", "white", "#f4f4f4"),
+  tee("Maroon", "maroon", "#6d1f2e"),
+  tee("Royal Blue", "royal-blue", "#204a9c"),
+  tee("Orange", "orange", "#e2701e"),
+  tee("Purple", "purple", "#6f3d9c"),
+  tee("Pink", "pink", "#e9a3b8"),
+  tee("Yellow", "yellow", "#e8c327"),
+  tee("Sky Blue", "sky-blue", "#8fc3e6", "skyblue"),
+  tee("Dark Green", "dark-green", "#1c5237", "darkgreen"),
+  tee("Lime", "lime", "#9fc62a"),
+  tee("Green", "green", "#2f8a4d"),
 ];
 
 const hoodieColors: ColorOption[] = [
-  { name: "Black", slug: "black", hex: "#1c1c1e", image: "/images/products/hoodie/black.jpg" },
-  { name: "Navy", slug: "navy", hex: "#1b2f63", image: "/images/products/hoodie/navy.jpg" },
-  { name: "Gray", slug: "gray", hex: "#9b9b9b", image: "/images/products/hoodie/gray.jpg" },
-  { name: "Maroon", slug: "maroon", hex: "#6d1f2e", image: "/images/products/hoodie/maroon.jpg" },
-  { name: "Royal Blue", slug: "royal-blue", hex: "#204a9c", image: "/images/products/hoodie/royal-blue.jpg" },
+  hoodie("Black", "black", "#1c1c1e"),
+  hoodie("Navy", "navy", "#1b2f63"),
+  hoodie("Gray", "gray", "#9b9b9b"),
+  hoodie("Maroon", "maroon", "#6d1f2e"),
+  hoodie("Royal Blue", "royal-blue", "#204a9c"),
 ];
 
 export const products: Record<CorporateProduct["slug"], CorporateProduct> = {

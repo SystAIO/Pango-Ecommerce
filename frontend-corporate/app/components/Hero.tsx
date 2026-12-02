@@ -29,12 +29,7 @@ export default function Hero() {
 
       <div className="site-wrap relative grid items-center gap-12 py-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-28">
         <div className="text-white">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            Corporate merchandise · Made in India
-          </div>
-
-          <h1 className="display mt-7 text-[46px] text-white sm:text-[64px] lg:text-[72px]">
+          <h1 className="display text-[46px] text-white sm:text-[64px] lg:text-[72px]">
             {CORPORATE.heroTitleLead}
             <br />
             {CORPORATE.heroTitleMiddle} <span className="text-[#ff8f70]">{CORPORATE.heroTitleAccent}</span>
