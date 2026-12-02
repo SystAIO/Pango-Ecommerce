@@ -118,9 +118,9 @@ export const products: Record<CorporateProduct["slug"], CorporateProduct> = {
     sizes,
     colors: tshirtColors,
     videos: [
-      { title: "Logo printing close-up", poster: "/images/products/tshirt/navy.jpg", src: "" },
-      { title: "Team uniform walkthrough", poster: "/images/tee-banner.jpg", src: "" },
-      { title: "Unboxing & fabric check", poster: "/images/review-3.jpg", src: "" },
+      { title: "Team uniforms in the wild", poster: "/images/real/friends-tees.jpg", src: "" },
+      { title: "Print & fabric close-up", poster: "/images/real/tee-flatlay.jpg", src: "" },
+      { title: "Customer unboxing", poster: "/images/real/team-highfive.jpg", src: "" },
     ],
     details: [
       "200 GSM matty-cotton blend — lightweight, breathable and wrinkle resistant",
@@ -142,9 +142,9 @@ export const products: Record<CorporateProduct["slug"], CorporateProduct> = {
     sizes,
     colors: hoodieColors,
     videos: [
-      { title: "Hoodie print preview", poster: "/images/products/hoodie/navy.jpg", src: "" },
-      { title: "Fabric & finish walkthrough", poster: "/images/hoodie.jpg", src: "" },
-      { title: "Customer unboxing", poster: "/images/review-4.jpg", src: "" },
+      { title: "Hoodies on our community", poster: "/images/real/hoodie-lifestyle.jpg", src: "" },
+      { title: "Fabric & finish close-up", poster: "/images/real/hoodie-portrait.jpg", src: "" },
+      { title: "Team gifting unboxing", poster: "/images/real/hoodie-pair.jpg", src: "" },
     ],
     details: [
       "Heavyweight fleece — soft inside, durable outside",

@@ -1,24 +1,26 @@
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 const tiles = [
   {
     id: "tshirts",
-    title: "Customized Printed T-Shirts",
-    subtitle: "With your company logo",
-    image: "/images/tee-banner.jpg",
-    alt: "Customized printed t-shirts with company logo",
-    bg: "#fff4ec",
+    kicker: "01 / Tees",
+    title: "Custom printed t-shirts",
+    subtitle: "For teams, events and everyday brand visibility.",
+    image: "/images/real/tee-lifestyle.jpg",
+    alt: "Team member wearing a custom printed polo t-shirt",
     href: "/tshirts",
+    size: "lg:col-span-7 aspect-[4/3]",
   },
   {
     id: "hoodies",
-    title: "Customized Printed Hoodies",
-    subtitle: "Made for your whole team",
-    image: "/images/hoodie.jpg",
-    alt: "Customized printed hoodies with company logo",
-    bg: "#f4f6fb",
+    kicker: "02 / Hoodies",
+    title: "Custom printed hoodies",
+    subtitle: "Heavyweight comfort with your logo front and centre.",
+    image: "/images/real/hoodie-lifestyle.jpg",
+    alt: "Team wearing custom printed hoodies",
     href: "/hoodies",
+    size: "lg:col-span-5 aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[420px]",
   },
 ];
 
@@ -26,36 +28,27 @@ export default function CategoryTiles() {
   return (
     <section className="section-pad bg-white">
       <div className="site-wrap">
-        <div className="mb-7 text-center">
-          <p className="eyebrow">Made for your brand</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--navy)] sm:text-[32px]">
-            Customized T-Shirts &amp; Hoodies
-          </h2>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow">The collection</p>
+            <h2 className="display mt-3 text-[32px] text-[var(--ink)] sm:text-[44px]">Made to be worn.</h2>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-[var(--muted)]">
+            Two essentials, printed with your logo and built to survive real working days.
+          </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-12">
           {tiles.map((tile) => (
-            <a
-              key={tile.id}
-              id={tile.id}
-              href={tile.href}
-              className="group relative block overflow-hidden rounded-[22px] shadow-sm ring-1 ring-[var(--line)]"
-              style={{ backgroundColor: tile.bg }}
-            >
-              <div className="aspect-[5/4] w-full">
-                <Image
-                  src={tile.image}
-                  alt={tile.alt}
-                  width={900}
-                  height={900}
-                  className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-5 pb-5 pt-12 text-white">
-                <h3 className="text-lg font-extrabold sm:text-xl">{tile.title}</h3>
-                <p className="text-xs text-white/80">{tile.subtitle}</p>
-                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--orange)] px-5 py-2 text-xs font-bold text-white transition-colors group-hover:bg-[var(--orange-dark)]">
-                  Shop Now <ArrowRight className="h-3.5 w-3.5" />
+            <a key={tile.id} id={tile.id} href={tile.href} className={`group photo-frame block ${tile.size}`}>
+              <Image src={tile.image} alt={tile.alt} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[rgba(8,20,40,.88)] via-[rgba(8,20,40,.18)] to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#ff9c80]">{tile.kicker}</p>
+                <h3 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{tile.title}</h3>
+                <p className="mt-2 max-w-sm text-sm text-white/75">{tile.subtitle}</p>
+                <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[var(--navy)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white">
+                  Shop now <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
             </a>

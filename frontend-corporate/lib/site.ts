@@ -11,7 +11,7 @@ export const CORPORATE = {
   logo: "/pango-logo-crop.png",
   logoCircle: "/pango-logo-circle.png",
 
-  tagline: "Your Logo. On Everything.",
+  tagline: "Your brand, worn by your team.",
   heroTitleLead: "Your Logo.",
   heroTitleMiddle: "On Your",
   heroTitleAccent: "Hoodies.",
@@ -34,7 +34,7 @@ export const CORPORATE = {
     name: "Harsh Vardhan Agrawal",
     role: "Founder & CEO, PrintMine.in · Raipur, Chhattisgarh",
     badge: "Building since 2019",
-    image: "/images/founder.webp",
+    image: "/images/real/founder.jpg",
     paragraphs: [
       "Hi, I'm Harsh Vardhan Agrawal, Founder & CEO of PrintMine.in.",
       "I started PrintMine.in in 2019 with a simple idea — to make customization easy and accessible. What began with personalized products has today grown into a D2C brand offering print-on-demand products and customized corporate gifts with your company logo to businesses across India.",

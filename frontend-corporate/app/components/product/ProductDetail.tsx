@@ -14,10 +14,10 @@ import ReviewModal from "./ReviewModal";
 const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
 const sampleReviews = [
-  { name: "Rohit Sharma", place: "Pune", text: "Logo print was sharp and the fabric felt premium. The whole team loved it.", image: "/images/review-1.jpg" },
-  { name: "Priya Sharma", place: "Gurgaon", text: "Great colour match to our brand and delivered before our offsite.", image: "/images/review-3.jpg" },
-  { name: "Aditya Kumar", place: "Udaipur", text: "Easy design process and the GST invoice came with the shipment.", image: "/images/review-2.jpg" },
-  { name: "Rahul Verma", place: "Dehradun", text: "Quality exceeded what we expected at this price. Ordering again.", image: "/images/review-4.jpg" },
+  { name: "Rohit Sharma", place: "Pune", text: "Logo print was sharp and the fabric felt premium. The whole team loved it.", image: "/images/real/team-highfive.jpg" },
+  { name: "Priya Sharma", place: "Gurgaon", text: "Great colour match to our brand and delivered before our offsite.", image: "/images/real/friends-tees.jpg" },
+  { name: "Aditya Kumar", place: "Udaipur", text: "Easy design process and the GST invoice came with the shipment.", image: "/images/real/office-team.jpg" },
+  { name: "Rahul Verma", place: "Dehradun", text: "Quality exceeded what we expected at this price. Ordering again.", image: "/images/real/group-streetwear.jpg" },
 ];
 
 export default function ProductDetail({ product }: { product: CorporateProduct }) {
@@ -40,8 +40,8 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
 
   const gallery = useMemo(() => [
     color.image,
-    product.slug === "tshirts" ? "/images/tee-banner.jpg" : "/images/hoodie.jpg",
-    "/images/review-3.jpg",
+    product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
+    product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
   ], [color.image, product.slug]);
 
   const cycleGallery = (direction: number) =>
@@ -244,10 +244,10 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
             ) : null}
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button type="button" onClick={() => setCustomising((value) => !value)} className="btn-outline-dark text-sm">
+              <button type="button" onClick={() => setCustomising((value) => !value)} className="btn-ghost text-sm">
                 <PenLine className="h-4 w-4" /> Customise Yours Now
               </button>
-              <button type="button" className="btn-primary text-sm">ADD TO CART</button>
+              <button type="button" className="btn-accent text-sm">ADD TO CART</button>
             </div>
 
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-medium text-[var(--muted)]">
@@ -310,14 +310,14 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
                 <span className="text-[var(--muted)]">({product.reviewCount.toLocaleString("en-IN")} reviews)</span>
               </div>
             </div>
-            <button type="button" onClick={() => setReviewOpen(true)} className="btn-primary text-sm">
+            <button type="button" onClick={() => setReviewOpen(true)} className="btn-accent text-sm">
               <PenLine className="h-4 w-4" /> Write a review
             </button>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sampleReviews.map((review) => (
-              <figure key={review.name} className="card-soft overflow-hidden">
+              <figure key={review.name} className="panel overflow-hidden">
                 <div className="aspect-[4/3]">
                   <Image src={review.image} alt={review.name} width={400} height={300} className="h-full w-full object-cover" />
                 </div>

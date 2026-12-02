@@ -1,98 +1,67 @@
 import Image from "next/image";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 
 const steps = [
-  { n: "1", title: "Upload your logo", detail: "PNG or JPG — we do the rest." },
-  { n: "2", title: "Pick your product", detail: "Tees, hoodies and more." },
-  { n: "3", title: "Preview & order", detail: "Tweak it, then add to cart." },
+  { n: "01", title: "Upload your logo", detail: "PNG or JPG — we do the rest." },
+  { n: "02", title: "Choose your product", detail: "Tees, hoodies and more." },
+  { n: "03", title: "Preview & order", detail: "Tweak it, then add to cart." },
 ];
 
 const swatches = [
-  { image: "/images/tshirt.jpg", label: "Polo T-Shirt", price: "₹1,522" },
-  { image: "/images/hoodie.jpg", label: "Hoodies", price: "₹2,240" },
-  { image: "/images/tee-banner.jpg", label: "Cotton Tee", price: "₹1,850" },
-  { image: "/images/hoodie-banner.jpg", label: "Gifting Kit", price: "₹2,990" },
+  "/images/products/tshirt/navy.jpg",
+  "/images/products/tshirt/black.jpg",
+  "/images/products/hoodie/navy.jpg",
 ];
 
 export default function PreviewBand() {
   return (
-    <section id="preview" className="site-wrap py-6 lg:py-10">
-      <div className="overflow-hidden rounded-[28px] bg-[var(--navy)] px-6 py-9 text-white sm:px-10 lg:px-14 lg:py-12">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <div className="mb-4 flex items-center gap-2">
-              <span className="text-2xl font-extrabold tracking-tight">Preview</span>
-              <span className="h-2 w-2 rounded-full bg-[var(--orange)]" />
-            </div>
-            <h2 className="max-w-md text-[28px] font-extrabold leading-tight tracking-tight sm:text-[36px]">
-              See your logo on our products in{" "}
-              <span className="text-[var(--orange)]">10 seconds</span>
-            </h2>
+    <section id="preview" className="section-pad bg-[var(--sand)]">
+      <div className="site-wrap grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+        <div>
+          <p className="eyebrow flex items-center gap-2"><Sparkles className="h-4 w-4" /> Instant logo preview</p>
+          <h2 className="display mt-4 text-[34px] text-[var(--ink)] sm:text-[46px]">
+            Put your logo on it. <span className="text-[var(--accent)]">See it in seconds.</span>
+          </h2>
+          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[var(--muted)]">
+            No design skills needed. Upload your mark and see exactly how it looks on the fabric before you order a single piece.
+          </p>
 
-            <ol className="mt-7 space-y-4">
-              {steps.map((step) => (
-                <li key={step.n} className="flex items-start gap-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xs font-bold">
-                    {step.n}
-                  </span>
-                  <span>
-                    <strong className="block text-sm font-semibold">{step.title}</strong>
-                    <small className="block text-xs text-white/65">{step.detail}</small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-
-            <a
-              href="/tshirts"
-              className="btn-primary mt-8 text-sm"
-            >
-              Generate My Free Preview <ArrowRight className="h-4 w-4" />
-            </a>
-            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-white/60">
-              <Check className="h-3.5 w-3.5 text-[var(--orange)]" />
-              100% free · No credit card needed
-            </p>
+          <div className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            {steps.map((step) => (
+              <div key={step.n} className="flex items-center gap-5 py-4">
+                <span className="text-sm font-extrabold text-[var(--accent)]">{step.n}</span>
+                <div>
+                  <p className="text-sm font-bold text-[var(--ink)]">{step.title}</p>
+                  <p className="text-xs text-[var(--muted)]">{step.detail}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* Browser mock */}
-          <div className="overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[#f7f8fa] px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ff605c]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd44]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#00ca4e]" />
-              <span className="ml-3 rounded-md bg-white px-3 py-1 text-[10px] text-[var(--muted)] shadow-sm">
-                pangoapparels.com / preview
-              </span>
+          <a href="/tshirts" className="btn-dark mt-8 text-sm">
+            Generate a free preview <ArrowRight className="h-4 w-4" />
+          </a>
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+            <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> 100% free · No credit card needed
+          </p>
+        </div>
+
+        <div className="photo-frame h-[420px] sm:h-[520px]">
+          <Image src="/images/real/friends-tees.jpg" alt="Friends wearing matching custom t-shirts" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-7 sm:left-7 sm:right-7">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--accent)]">Live preview</p>
+              <span className="rounded-full bg-[var(--mist)] px-3 py-1 text-[10px] font-bold text-[var(--ink)]">YOUR LOGO</span>
             </div>
-            <div className="p-4 sm:p-5">
-              <div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--orange)]">
-                    Live preview
-                  </p>
-                  <p className="text-sm font-bold text-[var(--navy)]">Your brand, on our products</p>
+            <div className="mt-3 flex gap-2.5">
+              {swatches.map((image, index) => (
+                <div key={image + index} className="relative h-16 w-16 overflow-hidden rounded-lg border border-[var(--line)] bg-white sm:h-20 sm:w-20">
+                  <Image src={image} alt="" fill sizes="80px" className="object-cover" />
                 </div>
-                <span className="rounded-full bg-[#fff1e8] px-3 py-1 text-[10px] font-bold text-[var(--orange-dark)]">
-                  YOUR LOGO
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {swatches.map((item) => (
-                  <div key={item.label} className="rounded-xl border border-[var(--line)] p-1.5">
-                    <div className="aspect-square overflow-hidden rounded-lg bg-[var(--soft)]">
-                      <Image
-                        src={item.image}
-                        alt={item.label}
-                        width={300}
-                        height={300}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <p className="mt-2 truncate text-[10px] font-semibold text-[var(--navy)]">{item.label}</p>
-                    <p className="text-[10px] text-[var(--muted)]">{item.price}</p>
-                  </div>
-                ))}
+              ))}
+              <div className="flex flex-1 flex-col justify-center pl-1">
+                <p className="text-xs font-bold text-[var(--ink)]">See it before you print</p>
+                <p className="text-[11px] text-[var(--muted)]">Free digital mock-up</p>
               </div>
             </div>
           </div>

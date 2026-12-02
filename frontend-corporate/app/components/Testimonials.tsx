@@ -1,65 +1,41 @@
 import Image from "next/image";
-import { Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 
 const reviews = [
-  {
-    name: "Rohit Sharma",
-    place: "Pune, Maharashtra",
-    image: "/images/review-1.jpg",
-    text: "The quality of the polos was much better than expected and the logo print came out sharp. Our whole team loved them.",
-  },
-  {
-    name: "Aditya Kumar",
-    place: "Udaipur, Rajasthan",
-    image: "/images/review-2.jpg",
-    text: "Great service and the colours matched our brand guidelines exactly. Delivered well before our event date.",
-  },
-  {
-    name: "Priya Sharma",
-    place: "Gurgaon, Haryana",
-    image: "/images/review-3.jpg",
-    text: "We ordered hoodies for the new joinees. The fabric is soft, the fit is right and the packaging was really premium.",
-  },
-  {
-    name: "Rahul Verma",
-    place: "Dehradun, Uttarakhand",
-    image: "/images/review-4.jpg",
-    text: "Process was smooth from logo upload to dispatch. GST invoice was shared without any follow-up. Will order again.",
-  },
+  { name: "Rohit Sharma", place: "Pune, Maharashtra", image: "/images/real/team-highfive.jpg", text: "The print quality was sharp and the fabric felt far better than we expected. Our whole team wanted one." },
+  { name: "Aditya Kumar", place: "Udaipur, Rajasthan", image: "/images/real/group-streetwear.jpg", text: "They matched our brand colours exactly and delivered before our offsite. Zero follow-ups needed." },
+  { name: "Priya Sharma", place: "Gurgaon, Haryana", image: "/images/real/office-team.jpg", text: "We ordered hoodies for new joinees. Soft fabric, clean finish and a GST invoice with the shipment." },
+  { name: "Rahul Verma", place: "Dehradun, Uttarakhand", image: "/images/real/team-hands.jpg", text: "From logo upload to dispatch everything was smooth. This is now our go-to for team merchandise." },
 ];
 
 export default function Testimonials() {
   return (
-    <section id="testimonials" className="section-pad bg-[var(--band)]">
+    <section id="testimonials" className="section-pad bg-[var(--mist)]">
       <div className="site-wrap">
-        <div className="mb-8">
-          <p className="eyebrow">Loved by teams</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--navy)] sm:text-[32px]">
-            What Our Customers Say
-          </h2>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="eyebrow">From our community</p>
+            <h2 className="display mt-3 text-[32px] text-[var(--ink)] sm:text-[44px]">Trusted by real teams.</h2>
+          </div>
+          <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[var(--ink)] shadow-sm">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" /> 4.4 average rating
+          </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {reviews.map((review) => (
-            <figure key={review.name} className="card-soft flex flex-col overflow-hidden">
-              <div className="aspect-[4/3] w-full bg-[var(--soft)]">
-                <Image
-                  src={review.image}
-                  alt={`${review.name} with their custom printed merchandise`}
-                  width={600}
-                  height={450}
-                  className="h-full w-full object-cover"
-                />
+            <figure key={review.name} className="panel flex flex-col overflow-hidden">
+              <div className="relative h-44 w-full">
+                <Image src={review.image} alt={`${review.name} and their team`} fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover" />
+                <span className="absolute bottom-3 left-3 flex gap-0.5 rounded-full bg-white/95 px-2.5 py-1">
+                  {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />)}
+                </span>
               </div>
-              <figcaption className="flex flex-1 flex-col p-4">
-                <div className="flex gap-0.5" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <Star key={index} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="mt-3 flex-1 text-[13px] leading-relaxed text-[#4a505a]">“{review.text}”</p>
-                <div className="mt-4 border-t border-[var(--line)] pt-3">
-                  <p className="text-sm font-bold text-[var(--navy)]">{review.name}</p>
+              <figcaption className="flex flex-1 flex-col p-5">
+                <Quote className="h-5 w-5 text-[var(--accent)]" />
+                <p className="mt-2 flex-1 text-[13px] leading-relaxed text-[var(--muted)]">“{review.text}”</p>
+                <div className="mt-4 border-t border-[var(--line)] pt-4">
+                  <p className="text-sm font-extrabold text-[var(--ink)]">{review.name}</p>
                   <p className="text-[11px] text-[var(--muted)]">{review.place} · Verified buyer</p>
                 </div>
               </figcaption>
