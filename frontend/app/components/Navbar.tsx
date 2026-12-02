@@ -238,6 +238,15 @@ export default function Navbar() {
                 </Link>
               ))}
 
+              {/* Corporate merchandise lives on its own subdomain. */}
+              <a
+                href="https://corporate.pangoapparels.com"
+                onClick={() => setActiveMenu(null)}
+                className="flex items-center gap-1 px-4 text-[13px] font-extrabold tracking-[0.05em] text-[#f4531f] transition-colors hover:text-[#dd4513] xl:px-6"
+              >
+                Corporate <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </a>
+
               {/* ─── Mega panel: anchored under the category triggers ─── */}
               {activeMenu && (
                 /* Wrapper starts flush with the nav and carries the gap as
@@ -506,6 +515,13 @@ export default function Navbar() {
                     <ArrowRight className="h-4 w-4 text-stone-400" aria-hidden />
                   </Link>
                 ))}
+                <a
+                  href="https://corporate.pangoapparels.com"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between border-t border-orange-100 bg-orange-50 px-4 py-4 text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4531f]"
+                >
+                  Corporate <ArrowRight className="h-4 w-4" aria-hidden />
+                </a>
               </div>
             </div>
 

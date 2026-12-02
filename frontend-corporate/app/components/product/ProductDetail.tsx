@@ -2,16 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Check, Minus, PenLine, Plus,
-  ReceiptText, ShieldCheck, Star, Truck, Upload,
+  ArrowLeft, ArrowRight, Check, PenLine, ReceiptText, ShieldCheck, Star, Truck,
 } from "lucide-react";
-import { qtySlabs, slabFor, type CorporateProduct } from "@/lib/products";
+import type { CorporateProduct } from "@/lib/products";
+import DesignOrderPanel from "./DesignOrderPanel";
+import DesignStudio from "../studio/DesignStudio";
+import type { DesignState } from "../studio/types";
 import SeeItInAction from "./SeeItInAction";
 import ReviewModal from "./ReviewModal";
 
-const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+const inr = (value: number) => `â‚¹${value.toLocaleString("en-IN")}`;
 
 const sampleReviews = [
   { name: "Rohit Sharma", place: "Pune", text: "Logo print was sharp and the fabric felt premium. The whole team loved it.", image: "/images/real/team-highfive.jpg" },
@@ -22,27 +24,33 @@ const sampleReviews = [
 
 export default function ProductDetail({ product }: { product: CorporateProduct }) {
   const [colorIndex, setColorIndex] = useState(1);
-  const [sizeIndex, setSizeIndex] = useState(2);
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const [quantityInput, setQuantityInput] = useState("4");
-  const [customising, setCustomising] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioImage, setStudioImage] = useState<string | undefined>();
+  const [designPreview, setDesignPreview] = useState<string | null>(null);
+  const [toast, setToast] = useState("");
 
   const color = product.colors[colorIndex];
-  const size = product.sizes[sizeIndex];
-  const quantity = Math.max(2, Number.parseInt(quantityInput, 10) || 2);
-  const slab = slabFor(quantity);
-  const discount = Math.min(size.discount + slab.discount, 60);
-  const perPiece = Math.round(product.basePrice * (1 - discount / 100));
-  const total = perPiece * quantity;
-  const mrpTotal = product.mrp * quantity;
   const savePct = Math.round((1 - product.basePrice / product.mrp) * 100);
 
+  // Restore the colour chosen in a previously saved design.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`pango-design-${product.slug}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as DesignState;
+        const index = product.colors.findIndex((option) => option.slug === saved.colorSlug);
+        if (index >= 0) setColorIndex(index);
+      }
+    } catch { /* storage optional */ }
+  }, [product.slug, product.colors]);
+
   const gallery = useMemo(() => [
-    color.image,
+    designPreview ?? color.image,
     product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
     product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
-  ], [color.image, product.slug]);
+  ], [color.image, product.slug, designPreview]);
 
   const cycleGallery = (direction: number) =>
     setGalleryIndex((index) => (index + direction + gallery.length) % gallery.length);
@@ -122,7 +130,7 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
             <p className="mt-1 text-sm text-[var(--muted)]">{product.orders}</p>
 
             <div className="mt-5 flex flex-wrap items-end gap-3">
-              <span className="text-[32px] font-extrabold leading-none text-[#2c324e]">{inr(perPiece)}</span>
+              <span className="text-[32px] font-extrabold leading-none text-[#2c324e]">{inr(product.basePrice)}</span>
               <span className="pb-1 text-base text-gray-400 line-through">{inr(product.mrp)}</span>
               <span className="mb-1 rounded bg-[var(--orange)] px-2 py-1 text-[11px] font-bold text-white">SAVE {savePct}%</span>
             </div>
@@ -157,99 +165,32 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
               </div>
             </div>
 
-            {/* Sizes — discount increases with size */}
-            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold text-[var(--navy)]">Select Size</h2>
-                <span className="text-[11px] text-[var(--muted)]">Bigger sizes, bigger savings</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {product.sizes.map((option, index) => (
-                  <button
-                    key={option.label}
-                    type="button"
-                    onClick={() => setSizeIndex(index)}
-                    className={`relative min-w-[58px] rounded-lg border px-3 py-2 text-center transition-colors ${index === sizeIndex ? "border-[var(--orange)] bg-[#fff2ec]" : "border-[var(--line)] bg-white hover:border-[var(--orange)]"}`}
-                  >
-                    <span className="block text-sm font-bold text-[var(--navy)]">{option.label}</span>
-                    {option.discount > 0 ? (
-                      <span className="block text-[9px] font-bold text-[var(--orange-dark)]">+{option.discount}%</span>
-                    ) : (
-                      <span className="block text-[9px] text-gray-400">base</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <DesignOrderPanel
+              product={product}
+              onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
+              onAddToCart={(items, instructions, voiceNote) => {
+                const count = items.reduce((sum, item) => sum + item.quantity, 0);
+                setToast(`${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);
+              }}
+            />
 
-            {/* Quantity — writable field + incremental discount slabs */}
-            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold text-[var(--navy)]">Quantity</h2>
-                <span className="rounded-lg bg-[var(--orange)] px-3 py-1.5 text-xs font-bold text-white">{quantity} pcs</span>
-              </div>
+            <DesignStudio
+              product={product}
+              open={studioOpen}
+              initialImage={studioImage}
+              onClose={() => { setStudioOpen(false); setStudioImage(undefined); }}
+              onDone={(design, preview) => {
+                setDesignPreview(preview);
+                setColorIndex(Math.max(0, product.colors.findIndex((option) => option.slug === design.colorSlug)));
+                setStudioOpen(false);
+                setStudioImage(undefined);
+                setToast("Your design is ready - preview updated.");
+              }}
+            />
 
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <div className="flex items-center overflow-hidden rounded-xl border border-[var(--line)] bg-white">
-                  <button type="button" aria-label="Decrease quantity" onClick={() => setQuantityInput(String(Math.max(2, quantity - 1)))} className="px-4 py-3 text-lg font-bold text-[var(--navy)] hover:bg-[var(--soft)]">
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <input
-                    type="number"
-                    min={2}
-                    inputMode="numeric"
-                    value={quantityInput}
-                    onChange={(event) => setQuantityInput(event.target.value)}
-                    onBlur={() => setQuantityInput(String(Math.max(2, Number.parseInt(quantityInput, 10) || 2)))}
-                    aria-label="Quantity"
-                    className="w-16 border-x border-[var(--line)] py-3 text-center text-base font-bold text-[var(--navy)] outline-none"
-                  />
-                  <button type="button" aria-label="Increase quantity" onClick={() => setQuantityInput(String(quantity + 1))} className="px-4 py-3 text-lg font-bold text-[var(--navy)] hover:bg-[var(--soft)]">
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#2c324e]">{inr(perPiece)} <span className="text-xs font-normal text-[var(--muted)]">per piece</span></p>
-                  <p className="text-xs text-[var(--muted)]"><span className="font-semibold text-[var(--navy)]">{inr(total)}</span> total <span className="ml-1 line-through">{inr(mrpTotal)}</span></p>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-7">
-                {qtySlabs.map((slabOption) => (
-                  <button
-                    key={slabOption.label}
-                    type="button"
-                    onClick={() => setQuantityInput(String(slabOption.min))}
-                    className={`rounded-lg border px-1 py-2 text-center text-[10px] transition-colors ${slab.label === slabOption.label ? "border-[var(--orange)] bg-[#fff2ec] text-[var(--orange-dark)]" : "border-[var(--line)] bg-white text-[var(--muted)]"}`}
-                  >
-                    <span className="block font-semibold">{slabOption.label}</span>
-                    <span className="block font-bold">{slabOption.discount}%</span>
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-[11px] text-[var(--muted)]">
-                Current discount: <strong className="text-[var(--orange-dark)]">{discount}%</strong> ({size.label} size +{size.discount}% · {slab.label} +{slab.discount}%)
-              </p>
-            </div>
-
-            {customising ? (
-              <div className="mt-4 rounded-2xl border border-dashed border-[var(--orange)] bg-[#fff8f5] p-5">
-                <p className="text-sm font-bold text-[var(--navy)]">Customise yours</p>
-                <p className="mt-1 text-xs text-[var(--muted)]">Upload your logo and our team will send a free digital preview before printing.</p>
-                <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--orange)] bg-white px-4 py-2 text-xs font-semibold text-[var(--orange-dark)]">
-                  <Upload className="h-4 w-4" /> Upload logo
-                  <input type="file" accept="image/*" className="hidden" />
-                </label>
-              </div>
+            {toast ? (
+              <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{toast}</p>
             ) : null}
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button type="button" onClick={() => setCustomising((value) => !value)} className="btn-ghost text-sm">
-                <PenLine className="h-4 w-4" /> Customise Yours Now
-              </button>
-              <button type="button" className="btn-accent text-sm">ADD TO CART</button>
-            </div>
-
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-medium text-[var(--muted)]">
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[var(--orange)]" /> Secure payments</span>
               <span className="flex items-center gap-1.5"><ReceiptText className="h-4 w-4 text-[var(--orange)]" /> GST invoice</span>
@@ -322,9 +263,9 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
                   <Image src={review.image} alt={review.name} width={400} height={300} className="h-full w-full object-cover" />
                 </div>
                 <figcaption className="p-4">
-                  <p className="text-[13px] leading-relaxed text-[var(--muted)]">“{review.text}”</p>
+                  <p className="text-[13px] leading-relaxed text-[var(--muted)]">â€œ{review.text}â€</p>
                   <p className="mt-3 text-sm font-bold text-[var(--navy)]">{review.name}</p>
-                  <p className="text-[11px] text-[var(--muted)]">{review.place} · Verified buyer</p>
+                  <p className="text-[11px] text-[var(--muted)]">{review.place} Â· Verified buyer</p>
                 </figcaption>
               </figure>
             ))}
