@@ -18,30 +18,27 @@ const ACCENT = "#ff5a2a";
  * and back anchors sit inside the large print rectangles defined below.
  */
 const FRONT_POSITIONS: Record<DesignState["frontPosition"], { x: number; y: number; width: number }> = {
-  left: { x: 37, y: 33, width: 12 },
-  right: { x: 63, y: 33, width: 12 },
-  center: { x: 50, y: 33, width: 14 },
-  full: { x: 50, y: 68, width: 34 },
+  left: { x: 40, y: 33, width: 10 },
+  right: { x: 58, y: 33, width: 10 },
+  center: { x: 50, y: 33, width: 12 },
+  full: { x: 50, y: 52, width: 18 },
 };
 
 const BACK_POSITIONS: Record<"big" | "small", { x: number; y: number; width: number }> = {
-  big: { x: 50, y: 55, width: 34 },
-  small: { x: 50, y: 34, width: 14 },
+  big: { x: 50, y: 42, width: 20 },
+  small: { x: 50, y: 30, width: 10 },
 };
 
-/** Printable rectangles as {left, top, width, height} percentages.
- *  These are intentionally clear of the collar and the front placket. */
+/** Predefined print zones, in {left, top, width, height} percentages of the
+ *  garment canvas. These stay fixed — the user places the logo inside them. */
 type Rect = { left: number; top: number; width: number; height: number };
 const PRINT_RECTS = {
   front: {
-    left: { left: 29, top: 25, width: 16, height: 16 },
-    right: { left: 55, top: 25, width: 16, height: 16 },
-    center: { left: 42, top: 25, width: 16, height: 16 },
-    full: { left: 12.5, top: 41, width: 75, height: 54 },
+    main: { left: 33, top: 27, width: 33, height: 51 },
+    pocket: { left: 45, top: 27, width: 10, height: 13 },
   },
   back: {
-    big: { left: 14, top: 18, width: 72, height: 74 },
-    small: { left: 40, top: 25, width: 20, height: 18 },
+    main: { left: 32, top: 11, width: 37, height: 78 },
   },
 } satisfies Record<"front" | "back", Record<string, Rect>>;
 
@@ -259,13 +256,14 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
 
   /* ── Step 3: editor ── */
   if (!design) return null;
+  // The zones are fixed guides: both front rectangles and the back rectangle
+  // stay visible so the user always knows where a logo can be placed.
   const printAreas: { rect: Rect; label: string }[] = side === "front"
-    ? design.frontPosition === "full"
-      ? [{ rect: PRINT_RECTS.front.full, label: "Print area" }, { rect: PRINT_RECTS.front.left, label: "Pocket area" }]
-      : [{ rect: PRINT_RECTS.front[design.frontPosition], label: "Print area" }]
-    : design.backPrint === "none"
-      ? []
-      : [{ rect: PRINT_RECTS.back[design.backPrint], label: "Print area" }];
+    ? [
+        { rect: PRINT_RECTS.front.main, label: "Print area" },
+        { rect: PRINT_RECTS.front.pocket, label: "Pocket area" },
+      ]
+    : [{ rect: PRINT_RECTS.back.main, label: "Print area" }];
 
   return (
     <div className="fixed inset-0 z-[110] flex flex-col bg-white">
@@ -428,6 +426,8 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
 
           <div className="flex flex-1 items-center justify-center overflow-auto p-4">
             <div ref={canvasRef} className="relative aspect-square w-full max-w-[600px] shrink-0 bg-white shadow-lg" style={{ transform: `scale(${zoom / 100})` }} onPointerDown={() => setActiveId(null)}>
+              {/* Keep the inset small so print zones stay aligned to the
+                  garment while the collar remains inside the canvas. */}
               <div className="absolute inset-3">
                 <Image src={side === "front" ? color.image : color.backImage} alt={`${product.name} in ${color.name}, ${side} view`} fill sizes="600px" className="object-contain" />
               </div>
@@ -436,7 +436,8 @@ export default function DesignStudio({ product, open, initialImage, onClose, onD
                   {[[0, 0], [100, 0], [0, 100], [100, 100]].map(([left, top]) => (
                     <span key={`${left}-${top}`} className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-400 bg-white shadow-sm" style={{ left: `${left}%`, top: `${top}%` }} />
                   ))}
-                  <span className="absolute -top-4 left-0 bg-white/70 px-1 text-[9px] font-bold text-slate-500">{label}</span>
+                  {/* Label sits inside the zone so it never covers the collar. */}
+                  <span className="absolute left-1.5 top-1 bg-white/80 px-1 text-[9px] font-bold text-slate-500">{label}</span>
                 </div>
               ))}
               {layers.map((layer) => (
