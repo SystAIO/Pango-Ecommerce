@@ -7,9 +7,9 @@ import { Clock3, Gift, Menu, ReceiptText, Search, ShoppingBag, Truck, UserRound,
 import { CORPORATE } from "@/lib/site";
 
 const links = [
-  { label: "Corporate", href: "#corporate" },
-  { label: "T-Shirt", href: "#tshirts" },
-  { label: "Hoodies", href: "#hoodies" },
+  { label: "Corporate", href: "/" },
+  { label: "T-Shirt", href: "/tshirts" },
+  { label: "Hoodies", href: "/hoodies" },
 ];
 
 const promises = [

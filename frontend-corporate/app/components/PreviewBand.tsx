@@ -44,7 +44,7 @@ export default function PreviewBand() {
             </ol>
 
             <a
-              href="#tshirts"
+              href="/tshirts"
               className="btn-primary mt-8 text-sm"
             >
               Generate My Free Preview <ArrowRight className="h-4 w-4" />

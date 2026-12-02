@@ -9,7 +9,7 @@ const tiles = [
     image: "/images/tee-banner.jpg",
     alt: "Customized printed t-shirts with company logo",
     bg: "#fff4ec",
-    href: "#preview",
+    href: "/tshirts",
   },
   {
     id: "hoodies",
@@ -18,7 +18,7 @@ const tiles = [
     image: "/images/hoodie.jpg",
     alt: "Customized printed hoodies with company logo",
     bg: "#f4f6fb",
-    href: "#preview",
+    href: "/hoodies",
   },
 ];
 

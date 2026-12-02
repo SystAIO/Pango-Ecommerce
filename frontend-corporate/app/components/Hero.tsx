@@ -9,7 +9,7 @@ const products = [
     unit: "for 2 pcs",
     image: "/images/tshirt.jpg",
     alt: "Customized printed polo t-shirt with your company logo",
-    href: "#tshirts",
+    href: "/tshirts",
   },
   {
     name: "Hoodies",
@@ -17,7 +17,7 @@ const products = [
     unit: "for 2 pcs",
     image: "/images/hoodie.jpg",
     alt: "Customized printed hoodie with your company logo",
-    href: "#hoodies",
+    href: "/hoodies",
   },
 ];
 
@@ -66,10 +66,10 @@ export default function Hero() {
           </div>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#hoodies" className="btn-primary text-sm">
+            <a href="/hoodies" className="btn-primary text-sm">
               Customize Your Hoodie <ArrowRight className="h-4 w-4" />
             </a>
-            <a href="#tshirts" className="btn-outline border-[var(--navy)] text-[var(--navy)] hover:bg-[var(--navy)]">
+            <a href="/tshirts" className="btn-outline border-[var(--navy)] text-[var(--navy)] hover:bg-[var(--navy)]">
               Shop Collection <ArrowRight className="h-4 w-4" />
             </a>
           </div>

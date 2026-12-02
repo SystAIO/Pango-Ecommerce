@@ -33,15 +33,30 @@ function SocialIcon({ name, className = "h-4 w-4" }: { name: string; className?:
 const columns = [
   {
     title: "About",
-    links: ["Our Story", "Print on Demand", "Bulk Orders", "Careers"],
+    links: [
+      { label: "Our Story", href: "/#founder" },
+      { label: "Print on Demand", href: "/#corporate" },
+      { label: "Bulk Orders", href: "/tshirts" },
+      { label: "Careers", href: "/#founder" },
+    ],
   },
   {
     title: "Quick Links",
-    links: ["Corporate Gifting", "Printed T-Shirts", "Printed Hoodies", "Preview Your Logo"],
+    links: [
+      { label: "Corporate Gifting", href: "/#corporate" },
+      { label: "Printed T-Shirts", href: "/tshirts" },
+      { label: "Printed Hoodies", href: "/hoodies" },
+      { label: "Preview Your Logo", href: "/#preview" },
+    ],
   },
   {
     title: "Customer Care",
-    links: ["Contact Us", "FAQs", "Shipping & Returns", "Track Order"],
+    links: [
+      { label: "Contact Us", href: "#" },
+      { label: "FAQs", href: "/#faq" },
+      { label: "Shipping & Returns", href: "/#faq" },
+      { label: "Track Order", href: "#" },
+    ],
   },
 ];
 
@@ -80,9 +95,9 @@ export default function Footer() {
               <h3 className="text-sm font-bold">{column.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
-                  <li key={link}>
-                    <a href="#corporate" className="text-[13px] text-white/60 transition-colors hover:text-white">
-                      {link}
+                  <li key={link.label}>
+                    <a href={link.href} className="text-[13px] text-white/60 transition-colors hover:text-white">
+                      {link.label}
                     </a>
                   </li>
                 ))}
