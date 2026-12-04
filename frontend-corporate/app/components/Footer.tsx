@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { DEFAULT_SITE, whatsappHref, type CorporateSite } from "@/lib/corporate-content";

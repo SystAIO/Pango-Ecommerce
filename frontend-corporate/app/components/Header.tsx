@@ -7,6 +7,7 @@ import {
   ArrowUpRight, ChevronDown, Clock3, Gift, Menu, ReceiptText, Search, ShoppingBag, Truck, X,
 } from "lucide-react";
 import { DEFAULT_SITE, type CorporateSite } from "@/lib/corporate-content";
+import { useCart } from "./cart/CartContext";
 
 const links = [
   { label: "Corporate", href: "/" },
@@ -30,6 +31,7 @@ const promises = [
 export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }) {
   const [open, setOpen] = useState(false);
   const [tshirtOpen, setTshirtOpen] = useState(false);
+  const { count, openCart } = useCart();
 
   return (
     <header className="sticky top-0 z-50">
@@ -103,9 +105,11 @@ export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }
             <Link href="/#founder" aria-label="About us" className="hidden rounded-full p-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--mist)] sm:block">
               <ArrowUpRight className="h-[18px] w-[18px]" />
             </Link>
-            <button type="button" aria-label="Cart" className="relative rounded-full p-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--mist)]">
+            <button type="button" aria-label={`Cart, ${count} pieces`} onClick={openCart} className="relative rounded-full p-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--mist)]">
               <ShoppingBag className="h-[18px] w-[18px]" />
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">0</span>
+              {count > 0 ? (
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">{count}</span>
+              ) : null}
             </button>
             <button
               type="button"

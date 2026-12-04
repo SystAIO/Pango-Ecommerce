@@ -7,6 +7,7 @@ import {
   ArrowLeft, ArrowRight, Check, PenLine, ReceiptText, ShieldCheck, Star, Truck,
 } from "lucide-react";
 import type { CorporateProduct, FabricOption } from "@/lib/products";
+import { useCart } from "../cart/CartContext";
 import DesignOrderPanel from "./DesignOrderPanel";
 import QuantityPanel from "./QuantityPanel";
 import DesignStudio from "../studio/DesignStudio";
@@ -41,6 +42,7 @@ export default function ProductDetail({
   const [designPreview, setDesignPreview] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [zoom, setZoom] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
+  const { addItems } = useCart();
 
   const color = product.colors[colorIndex];
   const savePct = Math.round((1 - product.basePrice / product.mrp) * 100);
@@ -249,7 +251,20 @@ export default function ProductDetail({
               onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
               onAddToCart={(items, instructions, voiceNote) => {
                 const count = items.reduce((sum, item) => sum + item.quantity, 0);
-                const fabric = fabrics?.[fabricIndex]?.name;
+                const fabric = fabrics?.[fabricIndex]?.name ?? "";
+                addItems(
+                  items.map((line) => ({
+                    productSlug: product.slug,
+                    productName: product.name,
+                    title: product.title,
+                    color: color.name,
+                    colorImage: color.image,
+                    fabric,
+                    size: line.size,
+                    quantity: line.quantity,
+                    mrp: product.mrp,
+                  }))
+                );
                 setToast(`${fabric ? `${fabric} fabric, ` : ""}${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);
               }}
             />
