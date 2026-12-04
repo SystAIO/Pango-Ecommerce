@@ -3,13 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, Clock3, Gift, Menu, ReceiptText, Search, ShoppingBag, Truck, X } from "lucide-react";
-import { CORPORATE } from "@/lib/site";
+import {
+  ArrowUpRight, ChevronDown, Clock3, Gift, Menu, ReceiptText, Search, ShoppingBag, Truck, X,
+} from "lucide-react";
+import { DEFAULT_SITE, type CorporateSite } from "@/lib/corporate-content";
 
 const links = [
   { label: "Corporate", href: "/" },
   { label: "T-Shirt", href: "/tshirts" },
   { label: "Hoodies", href: "/hoodies" },
+];
+
+/** The two T-Shirt categories shown in the Pango retail navbar. */
+const tshirtCategories = [
+  { label: "Polo", href: "/tshirts?category=polo" },
+  { label: "Round-neck", href: "/tshirts?category=round-neck" },
 ];
 
 const promises = [
@@ -19,8 +27,9 @@ const promises = [
   { icon: Gift, text: "Bulk gifting solutions" },
 ];
 
-export default function Header() {
+export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }) {
   const [open, setOpen] = useState(false);
+  const [tshirtOpen, setTshirtOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50">
@@ -38,20 +47,53 @@ export default function Header() {
 
       <div className="border-b border-[var(--line)] bg-white/95 backdrop-blur-md">
         <div className="site-wrap flex h-[74px] items-center justify-between gap-5">
-          <Link href="/" aria-label={CORPORATE.name} className="flex shrink-0 items-center">
-            <Image src={CORPORATE.logo} alt="Pango Apparels" width={120} height={65} priority className="h-12 w-auto object-contain sm:h-[54px]" />
+          <Link href="/" aria-label={site.name} className="flex shrink-0 items-center">
+            <Image src={site.logo} alt={site.name} width={120} height={65} priority className="h-12 w-auto object-contain sm:h-[54px]" />
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-            {links.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="rounded-full px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--mist)] hover:text-[var(--accent)]"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) =>
+              link.label === "T-Shirt" ? (
+                <div
+                  key={link.label}
+                  className="relative"
+                  onMouseEnter={() => setTshirtOpen(true)}
+                  onMouseLeave={() => setTshirtOpen(false)}
+                >
+                  <Link
+                    href={link.href}
+                    aria-expanded={tshirtOpen}
+                    className="flex items-center gap-1 rounded-full px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--mist)] hover:text-[var(--accent)]"
+                  >
+                    {link.label} <ChevronDown className={`h-3.5 w-3.5 transition-transform ${tshirtOpen ? "rotate-180" : ""}`} />
+                  </Link>
+                  {tshirtOpen ? (
+                    <div className="absolute left-1/2 top-full z-[60] w-44 -translate-x-1/2 pt-2">
+                      <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-white py-1 shadow-xl">
+                        {tshirtCategories.map((category) => (
+                          <Link
+                            key={category.label}
+                            href={category.href}
+                            onClick={() => setTshirtOpen(false)}
+                            className="block px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--mist)] hover:text-[var(--accent)]"
+                          >
+                            {category.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="rounded-full px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--mist)] hover:text-[var(--accent)]"
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </nav>
 
           <div className="flex items-center gap-1.5">
@@ -81,9 +123,30 @@ export default function Header() {
           <nav className="border-t border-[var(--line)] bg-white md:hidden" aria-label="Mobile navigation">
             <div className="site-wrap flex flex-col py-2">
               {links.map((link) => (
-                <Link key={link.label} href={link.href} onClick={() => setOpen(false)} className="border-b border-[var(--line)] py-3.5 text-sm font-bold last:border-0">
-                  {link.label}
-                </Link>
+                <div key={link.label}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between border-b border-[var(--line)] py-3.5 text-sm font-bold last:border-0"
+                  >
+                    {link.label}
+                    {link.label === "T-Shirt" ? <ChevronDown className="h-4 w-4 text-stone-400" /> : null}
+                  </Link>
+                  {link.label === "T-Shirt" ? (
+                    <div className="border-b border-[var(--line)] bg-[var(--mist)]/40 px-4">
+                      {tshirtCategories.map((category) => (
+                        <Link
+                          key={category.label}
+                          href={category.href}
+                          onClick={() => setOpen(false)}
+                          className="block py-3 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
+                        >
+                          {category.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               ))}
             </div>
           </nav>

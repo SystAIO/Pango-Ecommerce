@@ -23,7 +23,13 @@ const sampleReviews = [
   { name: "Rahul Verma", place: "Dehradun", text: "Quality exceeded what we expected at this price. Ordering again.", image: "/images/real/group-streetwear.jpg" },
 ];
 
-export default function ProductDetail({ product }: { product: CorporateProduct }) {
+export default function ProductDetail({
+  product,
+  categoryLabel,
+}: {
+  product: CorporateProduct;
+  categoryLabel?: string;
+}) {
   const [colorIndex, setColorIndex] = useState(1);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -66,7 +72,7 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
             <span>/</span>
             <Link href="/#corporate" className="hover:text-[var(--orange)]">Corporate</Link>
             <span>/</span>
-            <span className="font-semibold text-[var(--navy)]">{product.kind}</span>
+            <span className="font-semibold text-[var(--navy)]">{categoryLabel ? `${categoryLabel} T-Shirts` : product.kind}</span>
           </nav>
         </div>
 
@@ -142,6 +148,9 @@ export default function ProductDetail({ product }: { product: CorporateProduct }
 
           {/* Purchase panel */}
           <div>
+            {categoryLabel ? (
+              <p className="eyebrow mb-2">{categoryLabel} T-Shirts</p>
+            ) : null}
             <h1 className="text-xl font-bold leading-snug text-[#2c324e] sm:text-[26px]">{product.title} | Pango Apparels</h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">

@@ -42,6 +42,7 @@ import googleCallbackRouter from "./routes/auth/google/callback/route";
 import favoritesRouter from "./routes/favorites/route";
 import navbarMenuRouter from "./routes/navbar-menu/route";
 import referralConfigRouter from "./routes/referral-config/route";
+import corporateConfigRouter from "./routes/corporate-config/route";
 import ordersRouter from "./routes/orders/route";
 import orderIdRouter from "./routes/orders/[id]/route";
 import paymentsCheckoutRouter from "./routes/payments/checkout/route";
@@ -79,6 +80,7 @@ app.use("/api/products", productSlugRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/navbar-menu", navbarMenuRouter);
 app.use("/api/referral-config", referralConfigRouter);
+app.use("/api/corporate-config", corporateConfigRouter);
 
 // Auth & account
 app.use("/api/auth/login", loginRouter);

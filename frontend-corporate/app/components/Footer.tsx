@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { CORPORATE, whatsappLink } from "@/lib/site";
+import { DEFAULT_SITE, whatsappHref, type CorporateSite } from "@/lib/corporate-content";
 
 const columns = [
   { title: "Company", links: [{ label: "Our story", href: "/#founder" }, { label: "Print on demand", href: "/#corporate" }, { label: "Bulk orders", href: "/tshirts" }] },
@@ -26,7 +26,7 @@ function SocialIcon({ name, className = "h-4 w-4" }: { name: string; className?:
   );
 }
 
-export default function Footer() {
+export default function Footer({ site = DEFAULT_SITE }: { site?: CorporateSite }) {
   return (
     <footer>
       <div className="bg-[var(--navy)] text-white">
@@ -35,7 +35,7 @@ export default function Footer() {
             <p className="eyebrow text-[#ff9c80]">Let&apos;s talk merchandise</p>
             <h2 className="display mt-3 max-w-xl text-[30px] text-white sm:text-[40px]">Your logo belongs on your team.</h2>
           </div>
-          <a href={whatsappLink("Hi! I'd like a quote for custom merchandise.")} target="_blank" rel="noopener noreferrer" className="btn-accent text-sm">
+          <a href={whatsappHref(site, "Hi! I'd like a quote for custom merchandise.")} target="_blank" rel="noopener noreferrer" className="btn-accent text-sm">
             Get a quote <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
@@ -44,13 +44,11 @@ export default function Footer() {
       <div className="bg-[#081429] text-white">
         <div className="site-wrap grid gap-10 py-14 lg:grid-cols-[1.5fr_repeat(3,0.8fr)_1.2fr]">
           <div>
-            <Image src={CORPORATE.logo} alt={CORPORATE.name} width={140} height={76} className="invert h-12 w-auto object-contain" />
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/55">
-              Custom printed t-shirts and hoodies for teams that want to look the part. Made in India, delivered everywhere.
-            </p>
+            <Image src={site.logo} alt={site.name} width={140} height={76} className="invert h-12 w-auto object-contain" />
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/55">{site.footerIntro}</p>
             <div className="mt-5 flex gap-2">
-              <a href={CORPORATE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="instagram" /></a>
-              <a href={CORPORATE.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="facebook" /></a>
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="instagram" /></a>
+              <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="facebook" /></a>
               <a href="#faq" aria-label="YouTube" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="youtube" /></a>
             </div>
           </div>
@@ -69,9 +67,9 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-extrabold">Get in touch</h3>
             <ul className="mt-4 space-y-3 text-[13px] text-white/55">
-              <li className="flex gap-2.5"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><a href={`mailto:${CORPORATE.email}`} className="hover:text-white">{CORPORATE.email}</a></li>
-              <li className="flex gap-2.5"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><a href={`tel:${CORPORATE.phoneDisplay.replace(/\s/g, "")}`} className="hover:text-white">{CORPORATE.phoneDisplay}</a></li>
-              <li className="flex gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><span>{CORPORATE.address}</span></li>
+              <li className="flex gap-2.5"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>
+              <li className="flex gap-2.5"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><a href={`tel:${site.phoneDisplay.replace(/\s/g, "")}`} className="hover:text-white">{site.phoneDisplay}</a></li>
+              <li className="flex gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8f70]" /><span>{site.address}</span></li>
             </ul>
           </div>
         </div>

@@ -53,7 +53,31 @@ cd .. && pm2 restart pango-backend pango-frontend pango-corporate-frontend && pm
 
 ## Content
 
-All brand/contact/founder copy lives in `lib/site.ts`.
-The section order is in `app/page.tsx`. The two hero product cards are in
-`app/components/Hero.tsx`; the T-Shirt / Hoodies image tiles are in
-`app/components/CategoryTiles.tsx`.
+`lib/site.ts` holds the bundled fallback identity (brand, contact, founder copy).
+The section order is in `app/page.tsx`. The live content comes from the shared
+backend at `GET /api/corporate-config`, loaded on the server in
+`lib/corporate-content.ts` with `cache: "no-store"` so admin edits appear on the
+next page load. If the backend is unreachable the bundled fallback is used.
+
+### Edit from the retail admin dashboard
+
+**Admin → Manage Corporate** (`frontend/app/Admin-Dashboard/CorporateEditor.tsx`)
+has two sections:
+
+- **Subdomain & Content** — hostname/subdomain, display name, logo, hero copy and
+  background, both CTA labels/links, contact details and footer intro. The
+  "Subdomain live" switch renders a coming-soon page on the subdomain when off
+  and hides the Corporate link in the retail navbar.
+- **Homepage Cards (4)** — the two hero product cards (`Hero.tsx`) and the two
+  large collection tiles (`CategoryTiles.tsx`). Every text field, image and link
+  is editable; images can be uploaded with `POST /api/upload` (`folder=corporate`)
+  or pasted as a URL. Cards are reorderable, and the on/off switch hides a card.
+
+The backend stores this in `backend/.data/corporate-config.json` and validates
+every field through `mergeCorporateConfig()` (URLs are restricted to site-relative
+paths or http(s)). The retail Navbar reads the same endpoint so its Corporate
+link always matches the configured hostname.
+
+Server-side subdomain setup (DNS, cPanel subdomain, Apache proxy, AutoSSL) is
+still a one-time manual step — this admin panel controls site content, not DNS.
+

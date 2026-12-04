@@ -24,6 +24,11 @@ export default function Navbar() {
   const isAdmin = user?.role === "admin";
 
   const [menu, setMenu] = useState<NavbarMenu>(DEFAULT_MENU);
+  // Corporate subdomain link (Admin → Manage Corporate). null hides the link
+  // when the subdomain is switched off.
+  const [corporateHref, setCorporateHref] = useState<string | null>(
+    "https://corporate.pangoapparels.com"
+  );
   // Admin-editable announcement strip (Admin → Customize Homepage → Announcement).
   // null = not loaded yet (show the built-in fallback), false = switched off.
   const [announcement, setAnnouncement] = useState<string | false | null>(null);
@@ -46,6 +51,23 @@ export default function Navbar() {
       })
       .catch(() => {
         /* keep the defaults */
+      });
+
+    fetch("/api/corporate-config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { site?: { enabled?: boolean; subdomain?: string; hostname?: string } } | null) => {
+        if (!alive || !data?.site) return;
+        const site = data.site;
+        if (site.enabled === false) {
+          setCorporateHref(null);
+          return;
+        }
+        const hostname =
+          site.hostname || `${site.subdomain || "corporate"}.pangoapparels.com`;
+        setCorporateHref(`https://${hostname}`);
+      })
+      .catch(() => {
+        /* keep the default link */
       });
 
     // The top strip is a homepage section; when it is switched off in the
@@ -239,13 +261,15 @@ export default function Navbar() {
               ))}
 
               {/* Corporate merchandise lives on its own subdomain. */}
-              <a
-                href="https://corporate.pangoapparels.com"
-                onClick={() => setActiveMenu(null)}
-                className="flex items-center gap-1 px-4 text-[13px] font-extrabold tracking-[0.05em] text-[#f4531f] transition-colors hover:text-[#dd4513] xl:px-6"
-              >
-                Corporate <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </a>
+              {corporateHref ? (
+                <a
+                  href={corporateHref}
+                  onClick={() => setActiveMenu(null)}
+                  className="flex items-center gap-1 px-4 text-[13px] font-extrabold tracking-[0.05em] text-[#f4531f] transition-colors hover:text-[#dd4513] xl:px-6"
+                >
+                  Corporate <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              ) : null}
 
               {/* ─── Mega panel: anchored under the category triggers ─── */}
               {activeMenu && (
@@ -515,13 +539,15 @@ export default function Navbar() {
                     <ArrowRight className="h-4 w-4 text-stone-400" aria-hidden />
                   </Link>
                 ))}
-                <a
-                  href="https://corporate.pangoapparels.com"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between border-t border-orange-100 bg-orange-50 px-4 py-4 text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4531f]"
-                >
-                  Corporate <ArrowRight className="h-4 w-4" aria-hidden />
-                </a>
+                {corporateHref ? (
+                  <a
+                    href={corporateHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between border-t border-orange-100 bg-orange-50 px-4 py-4 text-sm font-extrabold uppercase tracking-[0.18em] text-[#f4531f]"
+                  >
+                    Corporate <ArrowRight className="h-4 w-4" aria-hidden />
+                  </a>
+                ) : null}
               </div>
             </div>
 

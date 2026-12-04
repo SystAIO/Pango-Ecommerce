@@ -3,18 +3,35 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductDetail from "../components/product/ProductDetail";
 import { products } from "@/lib/products";
+import { getCorporateConfig } from "@/lib/corporate-content";
 
 export const metadata: Metadata = {
   title: "Customized Printed T-Shirts With Your Company Logo",
   description: "Printed polo t-shirts with your logo. 15 colours, sizes S–4XL, free design preview and bulk discounts.",
 };
 
-export default function TShirtsPage() {
+/** Labels for the two categories linked from the navbar T-Shirt dropdown. */
+const CATEGORY_LABELS: Record<string, string> = {
+  polo: "Polo",
+  "round-neck": "Round-neck",
+};
+
+export default async function TShirtsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { site } = await getCorporateConfig();
+  const { category } = await searchParams;
+  const categoryLabel = category ? CATEGORY_LABELS[category] : undefined;
+
   return (
     <div className="min-h-screen bg-white">
-      <Header />
-      <main><ProductDetail product={products.tshirts} /></main>
-      <Footer />
+      <Header site={site} />
+      <main>
+        <ProductDetail product={products.tshirts} categoryLabel={categoryLabel} />
+      </main>
+      <Footer site={site} />
     </div>
   );
 }

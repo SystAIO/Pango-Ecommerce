@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       ...(r2Hostname ? [{ hostname: r2Hostname }] : []),
+      // Local-disk uploads from Admin → Manage Corporate / Product Management.
+      { hostname: "pangoapparels.com" },
+      { hostname: "www.pangoapparels.com" },
       { hostname: "images.unsplash.com" },
       { hostname: "cdn11.bigcommerce.com" },
       { hostname: "upload.wikimedia.org" },
