@@ -6,8 +6,10 @@ import { qtyPriceTable, slabIndexFor, type CorporateProduct } from "@/lib/produc
 
 const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
-export default function DesignOrderPanel({ product, onOpenStudio, onAddToCart }: {
+export default function DesignOrderPanel({ product, ctaLabel, assurance, onOpenStudio, onAddToCart }: {
   product: CorporateProduct;
+  ctaLabel?: string;
+  assurance?: string;
   onOpenStudio: (image?: string) => void;
   onAddToCart: (items: { size: string; quantity: number }[], instructions: string, voiceNote: string) => void;
 }) {
@@ -36,7 +38,7 @@ export default function DesignOrderPanel({ product, onOpenStudio, onAddToCart }:
     <div className="mt-6 space-y-3">
       {/* Primary design CTA */}
       <button type="button" onClick={() => onOpenStudio()} className="w-full rounded-xl bg-[#ff5a2a] px-5 py-3.5 text-center transition-colors hover:bg-[#e3461c]">
-        <span className="block text-sm font-extrabold text-white">Design Your {product.name}</span>
+        <span className="block text-sm font-extrabold text-white">{ctaLabel || `Design Your ${product.name}`}</span>
         <span className="block text-[11px] font-semibold text-white/85">Upload logo &amp; preview instantly</span>
       </button>
 
@@ -108,7 +110,7 @@ export default function DesignOrderPanel({ product, onOpenStudio, onAddToCart }:
 
       {/* Assurance */}
       <div className="rounded-xl bg-[#fff6ea] px-4 py-3.5">
-        <p className="flex items-start gap-2 text-xs font-extrabold text-[#8a4b12]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> We&apos;ll Send Design for Approval After Order Is Placed/Confirmed</p>
+        <p className="flex items-start gap-2 text-xs font-extrabold text-[#8a4b12]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> {assurance || "We'll Send Design for Approval After Order Is Placed/Confirmed"}</p>
         <p className="mt-2 text-[11px] leading-relaxed text-[#9a6434]">Don&apos;t have a logo? No problem! Place your order with text only — our team will create and share a custom design for you.</p>
       </div>
 

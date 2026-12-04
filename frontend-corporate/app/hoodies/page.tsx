@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import ProductDetail from "../components/product/ProductDetail";
 import { products } from "@/lib/products";
 import { getCorporateConfig } from "@/lib/corporate-content";
+import { applyProductPage, getProductPages } from "@/lib/corporate-products-content";
 
 export const metadata: Metadata = {
   title: "Customized Printed Hoodies With Your Company Logo",
@@ -12,10 +13,22 @@ export const metadata: Metadata = {
 
 export default async function HoodiesPage() {
   const { site } = await getCorporateConfig();
+  const pages = await getProductPages();
+  const page = pages.hoodie;
+  const view = applyProductPage(products.hoodies, page);
+
   return (
     <div className="min-h-screen bg-white">
       <Header site={site} />
-      <main><ProductDetail product={products.hoodies} /></main>
+      <main>
+        <ProductDetail
+          product={view.product}
+          categoryLabel={page.eyebrow}
+          gallery={view.gallery}
+          ctaLabel={view.ctaLabel}
+          assurance={view.assurance}
+        />
+      </main>
       <Footer site={site} />
     </div>
   );

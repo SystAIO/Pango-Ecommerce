@@ -168,14 +168,22 @@ function safeUrl(value: unknown, fallback: string, max = 2000): string {
   return fallback;
 }
 
-function mergeCard(value: unknown, fallback: CorporateCard, index: number): CorporateCard {
+/** The homepage starts with two hero cards; admin may add up to four total. */
+export const MAX_HERO_CARDS = 4;
+export const MAX_FEATURE_CARDS = 2;
+
+function mergeCard(
+  value: unknown,
+  fallback: CorporateCard,
+  index: number,
+  id: string,
+  variant: CorporateCardVariant
+): CorporateCard {
   const raw = obj(value);
-  // Layout role is fixed per slot: cards 1–2 render in the hero grid, cards
-  // 3–4 as collection tiles. The admin controls content, not presentation.
   return {
-    id: CORPORATE_CARD_SLOTS[index] ?? fallback.id,
+    id,
     enabled: bool(raw.enabled, fallback.enabled),
-    variant: fallback.variant,
+    variant,
     kicker: str(raw.kicker, fallback.kicker, 80),
     title: str(raw.title, fallback.title, 160),
     subtitle: str(raw.subtitle, fallback.subtitle, 300),
@@ -221,11 +229,34 @@ export function mergeCorporateConfig(value: unknown): CorporateConfig {
   };
 
   const incoming = Array.isArray(raw.cards) ? raw.cards : [];
-  // Exactly four slots, in a fixed order. A missing card falls back to the
-  // bundled default so the storefront never renders an empty grid.
-  const cards = DEFAULT_CORPORATE_CARDS.map((fallback, index) =>
-    mergeCard(incoming[index], fallback, index)
-  );
+  const cards: CorporateCard[] = [];
+  let heroCount = 0;
+  let featureCount = 0;
+
+  for (let index = 0; index < DEFAULT_CORPORATE_CARDS.length || index < incoming.length; index += 1) {
+    const value = incoming[index];
+    if (!value && index >= DEFAULT_CORPORATE_CARDS.length) break;
+
+    const base = DEFAULT_CORPORATE_CARDS[index] ?? DEFAULT_CORPORATE_CARDS[0];
+    const rawCard = obj(value);
+    // A missing card keeps its bundled slot's role. An explicitly saved card
+    // keeps the role the admin chose.
+    const requested: CorporateCardVariant = value
+      ? rawCard.variant === "feature" ? "feature" : "hero"
+      : base.variant;
+    const variant: CorporateCardVariant =
+      requested === "hero" && heroCount >= MAX_HERO_CARDS ? "feature"
+      : requested === "feature" && featureCount >= MAX_FEATURE_CARDS ? "hero"
+      : requested;
+    if (variant === "hero" && heroCount >= MAX_HERO_CARDS) break;
+    if (variant === "feature" && featureCount >= MAX_FEATURE_CARDS) break;
+
+    const fallback = base.variant === variant ? base : DEFAULT_CORPORATE_CARDS[variant === "hero" ? 0 : 2];
+    const id = index < CORPORATE_CARD_SLOTS.length ? CORPORATE_CARD_SLOTS[index] : `${variant}-${index + 1}`;
+    cards.push(mergeCard(value, fallback, index, id, variant));
+    if (variant === "hero") heroCount += 1;
+    else featureCount += 1;
+  }
 
   return { site, cards };
 }

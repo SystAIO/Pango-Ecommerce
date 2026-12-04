@@ -4,7 +4,7 @@ import {
   Users, Package, BarChart3, Settings, LogOut,
   Bell, Menu, Trash2, Edit, DollarSign, TrendingUp, Check, X, ShieldCheck, ShieldOff,
   Search, ExternalLink, Plus, RefreshCw, LayoutGrid, List, Sparkles, Image as ImageIcon, Tag,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, Layers, Truck, Star, RotateCcw, Palette, Gift, Building2
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, Layers, Truck, Star, RotateCcw, Palette, Gift, Building2, Shirt
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { BRAND_GRID, DEFAULT_BRANDS } from '@/lib/catalog';
@@ -18,6 +18,7 @@ import ComboEditor from './ComboEditor';
 import CollectionEditor from './CollectionEditor';
 import ReferralEditor from './ReferralEditor';
 import CorporateEditor from './CorporateEditor';
+import CorporateProductEditor from './CorporateProductEditor';
 import InventoryManager from './InventoryManager';
 import OrderManager from './OrderManager';
 import ReviewManager from './ReviewManager';
@@ -819,6 +820,7 @@ const AdminDashboard = () => {
     { id: 'refunds', label: 'Refund / Return', icon: RotateCcw },
     { id: 'referrals', label: 'Referral Codes', icon: Gift },
     { id: 'corporate', label: 'Manage Corporate', icon: Building2 },
+    { id: 'corporate-products', label: 'Customize Product', icon: Shirt },
     { id: 'customize', label: 'Customize', icon: Sparkles },
     { id: 'manage-products', label: 'Manage Products', icon: Layers },
     { id: 'users', label: 'User Management', icon: Users },
@@ -1464,6 +1466,7 @@ const AdminDashboard = () => {
               {activeTab === 'refunds' && 'Refund / Return'}
               {activeTab === 'referrals' && 'Referral Codes'}
               {activeTab === 'corporate' && 'Manage Corporate'}
+              {activeTab === 'corporate-products' && 'Customize Product'}
               {activeTab === 'customize' && (customizeTabs.find((t) => t.id === customizeSub)?.label ?? 'Customize')}
               {activeTab === 'manage-products' && (manageTabs.find((t) => t.id === manageSub)?.label ?? 'Manage Products')}
               {activeTab === 'users' && 'User Directory & Roles'}
@@ -2278,6 +2281,7 @@ const AdminDashboard = () => {
           {activeTab === 'refunds' && <RefundManager />}
           {activeTab === 'referrals' && <ReferralEditor />}
           {activeTab === 'corporate' && <CorporateEditor />}
+          {activeTab === 'corporate-products' && <CorporateProductEditor />}
 
           {/* ═══════════════════════════════════════════════════════════
               PARENT TAB: CUSTOMIZE — secondary navigation

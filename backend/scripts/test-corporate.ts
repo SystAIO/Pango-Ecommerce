@@ -1,7 +1,12 @@
 import {
+  DEFAULT_CORPORATE_CARDS,
   DEFAULT_CORPORATE_CONFIG,
   mergeCorporateConfig,
 } from "../lib/corporate-config";
+import {
+  DEFAULT_PRODUCT_PAGES,
+  mergeProductPages,
+} from "../lib/corporate-products-config";
 
 let failures = 0;
 const check = (label: string, pass: boolean) => {
@@ -38,6 +43,31 @@ check("card visibility is honoured", full.cards[1].enabled === false);
 check("missing cards keep their defaults", full.cards[3].title === DEFAULT_CORPORATE_CONFIG.cards[3].title);
 check("hero/feature roles stay fixed", full.cards.map((c) => c.variant).join(",") === "hero,hero,feature,feature");
 check("whatsapp number stays numeric", mergeCorporateConfig({ site: { whatsappNumber: "+91 88777-29992" } }).site.whatsappNumber === "918877729992");
+
+const extra = mergeCorporateConfig({
+  cards: [
+    ...DEFAULT_CORPORATE_CONFIG.cards,
+    { variant: "hero", title: "Custom Jackets", image: "/uploads/corporate/jacket.jpg", href: "/tshirts" },
+  ],
+});
+check("admin can add a third hero card", extra.cards.filter((c) => c.variant === "hero").length === 3);
+check("new hero card keeps the hero content fields", extra.cards[4].title === "Custom Jackets" && extra.cards[4].detail === DEFAULT_CORPORATE_CARDS[0].detail);
+check("hero cards are capped at four", mergeCorporateConfig({
+  cards: Array.from({ length: 10 }, () => ({ variant: "hero", title: "Extra" })),
+}).cards.filter((c) => c.variant === "hero").length === 4);
+
+console.log("\ncorporate product pages");
+const pages = mergeProductPages({
+  polo: { title: "My Polo", basePrice: 800, fabrics: ["Cotton", "Spun"], details: ["Line one"] },
+  roundNeck: { fabrics: [], gallery: ["javascript:alert(1)", "/uploads/corporate/tee.jpg"] },
+});
+check("product title is editable", pages.polo.title === "My Polo");
+check("product price is editable", pages.polo.basePrice === 800);
+check("fabric list is editable", pages.polo.fabrics.join(",") === "Cotton,Spun");
+check("empty fabric list is allowed", pages.roundNeck.fabrics.length === 0);
+check("unsafe gallery URL is rejected", pages.roundNeck.gallery[0] === DEFAULT_PRODUCT_PAGES.roundNeck.gallery[0]);
+check("safe gallery URL is kept", pages.roundNeck.gallery[1] === "/uploads/corporate/tee.jpg");
+check("hoodie keeps its defaults", pages.hoodie.title === DEFAULT_PRODUCT_PAGES.hoodie.title);
 
 console.log(`\n${failures === 0 ? "CORPORATE OK" : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

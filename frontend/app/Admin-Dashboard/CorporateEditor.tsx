@@ -7,7 +7,9 @@ import {
   Building2,
   ExternalLink,
   Image as ImageIcon,
+  Plus,
   RotateCcw,
+  Trash2,
   Upload,
 } from "lucide-react";
 import {
@@ -18,13 +20,6 @@ import {
 } from "@/lib/corporate-config";
 
 type Section = "site" | "cards";
-
-const SLOT_LABELS = [
-  "Card 1 · Hero (left)",
-  "Card 2 · Hero (right)",
-  "Card 3 · Collection tile (wide)",
-  "Card 4 · Collection tile (tall)",
-];
 
 function cloneDefaults(): CorporateConfig {
   return {
@@ -146,7 +141,7 @@ export default function CorporateEditor() {
     fetch("/api/corporate-config")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: CorporateConfig | null) => {
-        if (data?.site && Array.isArray(data.cards) && data.cards.length === 4) {
+        if (data?.site && Array.isArray(data.cards) && data.cards.length >= 4) {
           setConfig({
             site: { ...DEFAULT_CORPORATE_CONFIG.site, ...data.site },
             cards: data.cards.map((card, index) => ({
@@ -207,6 +202,34 @@ export default function CorporateEditor() {
     patch({ ...config, cards });
   };
 
+  const heroCount = config.cards.filter((card) => card.variant === "hero").length;
+
+  /** Extra hero cards reuse the two existing cards' look — only content differs. */
+  const addHeroCard = () => {
+    if (heroCount >= 4) return;
+    const template = DEFAULT_CORPORATE_CONFIG.cards[0];
+    const fresh: CorporateCard = {
+      ...template,
+      id: `hero-${Date.now()}`,
+      title: "New Product",
+      detail: "From ₹999 / piece",
+      image: "",
+      alt: "",
+    };
+    const cards = [...config.cards];
+    let insertAt = cards.length;
+    for (let i = 0; i < cards.length; i += 1) {
+      if (cards[i].variant === "hero") insertAt = i + 1;
+    }
+    cards.splice(insertAt, 0, fresh);
+    patch({ ...config, cards });
+  };
+
+  const removeCard = (id: string) => {
+    if (config.cards.length <= 4) return;
+    patch({ ...config, cards: config.cards.filter((card) => card.id !== id) });
+  };
+
   const hostname = config.site.hostname || `${config.site.subdomain}.pangoapparels.com`;
   const publicUrl = `https://${hostname}`;
 
@@ -239,7 +262,7 @@ export default function CorporateEditor() {
         <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
           {([
             ["site", "Subdomain & Content"],
-            ["cards", "Homepage Cards (4)"],
+            ["cards", `Homepage Cards (${config.cards.length})`],
           ] as [Section, string][]).map(([id, label]) => (
             <button
               key={id}
@@ -323,16 +346,29 @@ export default function CorporateEditor() {
           </div>
         ) : (
           <div className="mt-6 space-y-5">
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Cards 1–2 appear in the hero grid; cards 3–4 appear as large collection tiles below it.
-              Every text field, image and link is editable. Use the arrows to change which card fills which slot.
-            </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <p className="max-w-2xl text-[11px] leading-relaxed text-slate-500">
+                Hero cards appear in the two-card grid below the hero copy and look exactly like the
+                existing pair. The two collection tiles sit further down the page. Every text field,
+                image and link is editable. Use the arrows to change a card&apos;s position.
+              </p>
+              <button
+                type="button"
+                onClick={addHeroCard}
+                disabled={heroCount >= 4}
+                className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-[11px] font-bold text-orange-700 hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add hero card ({heroCount}/4)
+              </button>
+            </div>
             {config.cards.map((card, index) => (
               <div key={card.id} className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-white">
-                      {SLOT_LABELS[index] ?? `Card ${index + 1}`}
+                      {card.variant === "hero"
+                        ? `Hero card ${config.cards.slice(0, index + 1).filter((c) => c.variant === "hero").length}`
+                        : `Collection tile ${config.cards.slice(0, index + 1).filter((c) => c.variant === "feature").length}`}
                     </span>
                     <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
                       <input
@@ -363,6 +399,16 @@ export default function CorporateEditor() {
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
+                    {card.id.startsWith("hero-") ? (
+                      <button
+                        type="button"
+                        aria-label="Remove hero card"
+                        onClick={() => removeCard(card.id)}
+                        className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-white hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 

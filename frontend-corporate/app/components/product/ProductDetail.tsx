@@ -28,10 +28,16 @@ export default function ProductDetail({
   product,
   categoryLabel,
   fabrics,
+  gallery: galleryProp,
+  ctaLabel,
+  assurance,
 }: {
   product: CorporateProduct;
   categoryLabel?: string;
   fabrics?: FabricOption[];
+  gallery?: string[];
+  ctaLabel?: string;
+  assurance?: string;
 }) {
   const [colorIndex, setColorIndex] = useState(1);
   const [fabricIndex, setFabricIndex] = useState(0);
@@ -65,11 +71,16 @@ export default function ProductDetail({
     setFabricIndex(0);
   }, [fabrics]);
 
-  const gallery = useMemo(() => [
-    designPreview ?? color.image,
-    product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
-    product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
-  ], [color.image, product.slug, designPreview]);
+  const gallery = useMemo(() => {
+    const base = galleryProp && galleryProp.length > 0
+      ? galleryProp
+      : [
+          color.image,
+          product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
+          product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
+        ];
+    return [designPreview ?? base[0], ...base.slice(1)];
+  }, [color.image, product.slug, designPreview, galleryProp]);
 
   const cycleGallery = (direction: number) =>
     setGalleryIndex((index) => (index + direction + gallery.length) % gallery.length);
@@ -248,6 +259,8 @@ export default function ProductDetail({
 
             <DesignOrderPanel
               product={product}
+              ctaLabel={ctaLabel}
+              assurance={assurance}
               onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
               onAddToCart={(items, instructions, voiceNote) => {
                 const count = items.reduce((sum, item) => sum + item.quantity, 0);
