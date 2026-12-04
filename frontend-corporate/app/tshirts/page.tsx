@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductDetail from "../components/product/ProductDetail";
-import { products } from "@/lib/products";
+import { FABRICS_BY_CATEGORY, products } from "@/lib/products";
 import { getCorporateConfig } from "@/lib/corporate-content";
 
 export const metadata: Metadata = {
@@ -24,12 +24,19 @@ export default async function TShirtsPage({
   const { site } = await getCorporateConfig();
   const { category } = await searchParams;
   const categoryLabel = category ? CATEGORY_LABELS[category] : undefined;
+  // Plain /tshirts shows the Polo fabrics; the navbar dropdown switches lists.
+  const fabricGroup = category === "round-neck" ? "round-neck" : "polo";
+  const fabrics = FABRICS_BY_CATEGORY[fabricGroup];
 
   return (
     <div className="min-h-screen bg-white">
       <Header site={site} />
       <main>
-        <ProductDetail product={products.tshirts} categoryLabel={categoryLabel} />
+        <ProductDetail
+          product={products.tshirts}
+          categoryLabel={categoryLabel}
+          fabrics={fabrics}
+        />
       </main>
       <Footer site={site} />
     </div>

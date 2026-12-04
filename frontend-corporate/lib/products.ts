@@ -32,6 +32,11 @@ export type SampleVideo = {
   src: string;
 };
 
+export type FabricOption = {
+  name: string;
+  slug: string;
+};
+
 export type CorporateProduct = {
   slug: "tshirts" | "hoodies";
   name: string;
@@ -69,6 +74,25 @@ export const qtySlabs: QtySlab[] = [
   { min: 50, max: 75, label: "50-75 pcs", discount: 39 },
   { min: 76, max: 9999, label: "76-100 pcs", discount: 43 },
 ];
+
+/**
+ * Fabrics offered for each T-Shirt category, in display order.
+ * The navbar T-Shirt dropdown links to ?category=polo / ?category=round-neck.
+ */
+export const FABRICS_BY_CATEGORY: Record<"polo" | "round-neck", FabricOption[]> = {
+  polo: [
+    { name: "SAP", slug: "sap" },
+    { name: "Melange", slug: "melange" },
+    { name: "Cotton", slug: "cotton" },
+    { name: "Spun", slug: "spun" },
+  ],
+  "round-neck": [
+    { name: "Cotton", slug: "cotton" },
+    { name: "Lykra", slug: "lykra" },
+    { name: "Polyster", slug: "polyster" },
+    { name: "Activewear", slug: "activewear" },
+  ],
+};
 
 /** Price per piece at each slab, indexed in the same order as `qtySlabs`. */
 export const qtyPriceTable: Record<CorporateProduct["slug"], number[]> = {

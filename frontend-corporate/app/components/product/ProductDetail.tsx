@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Check, PenLine, ReceiptText, ShieldCheck, Star, Truck,
 } from "lucide-react";
-import type { CorporateProduct } from "@/lib/products";
+import type { CorporateProduct, FabricOption } from "@/lib/products";
 import DesignOrderPanel from "./DesignOrderPanel";
 import QuantityPanel from "./QuantityPanel";
 import DesignStudio from "../studio/DesignStudio";
@@ -26,11 +26,14 @@ const sampleReviews = [
 export default function ProductDetail({
   product,
   categoryLabel,
+  fabrics,
 }: {
   product: CorporateProduct;
   categoryLabel?: string;
+  fabrics?: FabricOption[];
 }) {
   const [colorIndex, setColorIndex] = useState(1);
+  const [fabricIndex, setFabricIndex] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -53,6 +56,12 @@ export default function ProductDetail({
       }
     } catch { /* storage optional */ }
   }, [product.slug, product.colors]);
+
+  // Polo and Round-neck offer different fabric lists — reset to the first one
+  // when the category changes.
+  useEffect(() => {
+    setFabricIndex(0);
+  }, [fabrics]);
 
   const gallery = useMemo(() => [
     designPreview ?? color.image,
@@ -200,6 +209,39 @@ export default function ProductDetail({
               </div>
             </div>
 
+            {/* Fabric — options depend on the T-Shirt category */}
+            {fabrics && fabrics.length > 0 ? (
+              <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-[var(--navy)]">Select Fabric</h2>
+                  <span className="rounded-lg bg-[var(--navy)] px-3 py-1.5 text-xs font-semibold text-white">
+                    {fabrics[fabricIndex]?.name}
+                  </span>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  {fabrics.map((fabric, index) => (
+                    <button
+                      key={fabric.slug}
+                      type="button"
+                      onClick={() => setFabricIndex(index)}
+                      aria-pressed={index === fabricIndex}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-4 py-2.5 text-xs font-bold transition-all ${
+                        index === fabricIndex
+                          ? "border-[var(--orange)] bg-white text-[var(--orange)] shadow-md"
+                          : "border-[var(--line)] bg-white text-[var(--navy)] hover:border-[var(--orange)]"
+                      }`}
+                    >
+                      {index === fabricIndex ? <Check className="h-3.5 w-3.5" /> : null}
+                      {fabric.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] text-[var(--muted)]">
+                  {categoryLabel || "Polo"} fabrics · final selection is confirmed with your design preview.
+                </p>
+              </div>
+            ) : null}
+
             <QuantityPanel product={product} />
 
             <DesignOrderPanel
@@ -207,7 +249,8 @@ export default function ProductDetail({
               onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
               onAddToCart={(items, instructions, voiceNote) => {
                 const count = items.reduce((sum, item) => sum + item.quantity, 0);
-                setToast(`${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);
+                const fabric = fabrics?.[fabricIndex]?.name;
+                setToast(`${fabric ? `${fabric} fabric, ` : ""}${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);
               }}
             />
 
