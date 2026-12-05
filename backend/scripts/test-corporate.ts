@@ -31,8 +31,9 @@ const full = mergeCorporateConfig({
   ],
 });
 
-check("exactly four cards", full.cards.length === 4);
-check("card slots are stable", full.cards.map((c) => c.id).join(",") === "card-1,card-2,card-3,card-4");
+check("five default cards", full.cards.length === 5);
+check("round neck is the third hero card", full.cards.filter((c) => c.variant === "hero").map((c) => c.title).join("|") === "Custom tees|Custom hoodies|Round Neck T-Shirts");
+check("card slots are stable", full.cards.map((c) => c.id).join(",") === "card-1,card-2,card-3,card-4,card-5");
 check("site on/off is honoured", full.site.enabled === false);
 check("subdomain is lowercased and cleaned", full.site.subdomain === "bulk-2");
 check("hostname is accepted", full.site.hostname === "bulk.example.com");
@@ -43,7 +44,7 @@ check("unsafe image URL is rejected", full.cards[1].image === DEFAULT_CORPORATE_
 check("unsafe link is rejected", full.cards[1].href === DEFAULT_CORPORATE_CONFIG.cards[1].href);
 check("card visibility is honoured", full.cards[1].enabled === false);
 check("missing cards keep their defaults", full.cards[3].title === DEFAULT_CORPORATE_CONFIG.cards[3].title);
-check("hero/feature roles stay fixed", full.cards.map((c) => c.variant).join(",") === "hero,hero,feature,feature");
+check("hero/feature roles stay fixed", full.cards.map((c) => c.variant).join(",") === "hero,hero,hero,feature,feature");
 check("whatsapp number stays numeric", mergeCorporateConfig({ site: { whatsappNumber: "+91 88777-29992" } }).site.whatsappNumber === "918877729992");
 
 const extra = mergeCorporateConfig({
@@ -52,8 +53,8 @@ const extra = mergeCorporateConfig({
     { variant: "hero", title: "Custom Jackets", image: "/uploads/corporate/jacket.jpg", href: "/tshirts" },
   ],
 });
-check("admin can add a third hero card", extra.cards.filter((c) => c.variant === "hero").length === 3);
-check("new hero card keeps the hero content fields", extra.cards[4].title === "Custom Jackets" && extra.cards[4].detail === DEFAULT_CORPORATE_CARDS[0].detail);
+check("admin can add a fourth hero card", extra.cards.filter((c) => c.variant === "hero").length === 4);
+check("new hero card keeps the hero content fields", extra.cards[5].title === "Custom Jackets" && extra.cards[5].detail === DEFAULT_CORPORATE_CARDS[0].detail);
 check("hero cards are capped at four", mergeCorporateConfig({
   cards: Array.from({ length: 10 }, () => ({ variant: "hero", title: "Extra" })),
 }).cards.filter((c) => c.variant === "hero").length === 4);

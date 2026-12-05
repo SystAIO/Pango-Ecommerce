@@ -138,7 +138,7 @@ export default function CorporateEditor({ section }: { section: "site" | "cards"
     fetch("/api/corporate-config")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: CorporateConfig | null) => {
-        if (data?.site && Array.isArray(data.cards) && data.cards.length >= 4) {
+        if (data?.site && Array.isArray(data.cards) && data.cards.length >= 5) {
           setConfig({
             site: { ...DEFAULT_CORPORATE_CONFIG.site, ...data.site },
             cards: data.cards.map((card, index) => ({
@@ -223,7 +223,7 @@ export default function CorporateEditor({ section }: { section: "site" | "cards"
   };
 
   const removeCard = (id: string) => {
-    if (config.cards.length <= 4) return;
+    if (config.cards.length <= 5) return;
     patch({ ...config, cards: config.cards.filter((card) => card.id !== id) });
   };
 

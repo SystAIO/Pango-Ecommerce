@@ -56,7 +56,7 @@ export type CorporateConfig = {
 };
 
 /** The four card slots, in display order. */
-export const CORPORATE_CARD_SLOTS = ["card-1", "card-2", "card-3", "card-4"] as const;
+export const CORPORATE_CARD_SLOTS = ["card-1", "card-2", "card-3", "card-4", "card-5"] as const;
 
 export const DEFAULT_CORPORATE_SITE: CorporateSiteConfig = {
   enabled: true,
@@ -113,6 +113,19 @@ export const DEFAULT_CORPORATE_CARDS: CorporateCard[] = [
   {
     id: "card-3",
     enabled: true,
+    variant: "hero",
+    kicker: "",
+    title: "Round Neck T-Shirts",
+    subtitle: "",
+    detail: "From ₹350 / piece",
+    image: "/images/real/friends-tees.jpg",
+    alt: "Team wearing custom printed round neck t-shirts",
+    href: "/tshirts?category=round-neck",
+    ctaLabel: "",
+  },
+  {
+    id: "card-4",
+    enabled: true,
     variant: "feature",
     kicker: "01 / Tees",
     title: "Custom printed t-shirts",
@@ -124,7 +137,7 @@ export const DEFAULT_CORPORATE_CARDS: CorporateCard[] = [
     ctaLabel: "Shop now",
   },
   {
-    id: "card-4",
+    id: "card-5",
     enabled: true,
     variant: "feature",
     kicker: "02 / Hoodies",

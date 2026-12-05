@@ -19,7 +19,7 @@ export default function AuthShell({
     <main className="grid min-h-screen lg:grid-cols-[1fr_1fr]">
       <section className="flex flex-col justify-between bg-[var(--navy)] px-6 py-10 text-white sm:px-12">
         <Link href="/" className="inline-flex w-fit items-center gap-3">
-          <Image src={DEFAULT_SITE.logo} alt={DEFAULT_SITE.name} width={130} height={70} className="h-12 w-auto object-contain" />
+          <Image src={DEFAULT_SITE.logo} alt={DEFAULT_SITE.name} width={130} height={70} className="invert mix-blend-screen h-12 w-auto object-contain" />
         </Link>
         <div className="max-w-md py-16">
           <p className="eyebrow text-[#ff9c80]">{DEFAULT_SITE.tagline}</p>

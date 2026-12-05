@@ -90,13 +90,14 @@ export default function ProductDetail({
   }, [fabrics]);
 
   const gallery = useMemo(() => {
-    const base = galleryProp && galleryProp.length > 0
-      ? galleryProp
-      : [
-          color.image,
-          product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
-          product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
-        ];
+    // The first image always follows the selected colour. Admin gallery images
+    // fill the remaining slots so clicking a swatch visibly swaps the garment.
+    const defaults = [
+      color.image,
+      product.slug === "tshirts" ? "/images/real/tee-lifestyle.jpg" : "/images/real/hoodie-lifestyle.jpg",
+      product.slug === "tshirts" ? "/images/real/tee-flatlay.jpg" : "/images/real/hoodie-pair.jpg",
+    ];
+    const base = defaults.map((image, index) => (index === 0 ? color.image : galleryProp?.[index] ?? image));
     return [designPreview ?? base[0], ...base.slice(1)];
   }, [color.image, product.slug, designPreview, galleryProp]);
 
@@ -211,40 +212,9 @@ export default function ProductDetail({
             </div>
             <p className="mt-1 text-xs text-[var(--muted)]">Inclusive of all Taxes</p>
 
-            {/* Colours */}
-            <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[var(--navy)]">Select Colour</h2>
-                <span className="rounded-lg bg-[var(--navy)] px-3 py-1.5 text-xs font-semibold text-white">{color.name}</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {product.colors.map((option, index) => (
-                  <button
-                    key={option.slug}
-                    type="button"
-                    disabled={sampleMode}
-                    onClick={() => { setColorIndex(index); setGalleryIndex(0); }}
-                    aria-label={`Select ${option.name}`}
-                    className={`relative flex w-[74px] flex-col items-center gap-1.5 rounded-xl border-2 bg-white p-2 text-center transition-all sm:w-[80px] disabled:opacity-50 ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
-                  >
-                    <span
-                      className="block h-9 w-9 rounded-full border border-black/10 shadow-inner sm:h-10 sm:w-10"
-                      style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(option.hex) ? option.hex : "#e5e7eb" }}
-                    />
-                    <span className="block w-full truncate text-[10px] font-semibold text-[var(--navy)]">{option.name}</span>
-                    {index === colorIndex ? (
-                      <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--orange)] text-white">
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Fabric — options depend on the T-Shirt category */}
+            {/* Fabric first — its price table drives the quantity palette */}
             {fabrics && fabrics.length > 0 ? (
-              <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
+              <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-[var(--navy)]">Select Fabric</h2>
                   <span className="rounded-lg bg-[var(--navy)] px-3 py-1.5 text-xs font-semibold text-white">
@@ -275,6 +245,37 @@ export default function ProductDetail({
                 </p>
               </div>
             ) : null}
+
+            {/* Colours — the garment image changes with the selected swatch */}
+            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-[var(--navy)]">Select Colour</h2>
+                <span className="rounded-lg bg-[var(--navy)] px-3 py-1.5 text-xs font-semibold text-white">{color.name}</span>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {product.colors.map((option, index) => (
+                  <button
+                    key={option.slug}
+                    type="button"
+                    disabled={sampleMode}
+                    onClick={() => { setColorIndex(index); setGalleryIndex(0); }}
+                    aria-label={`Select ${option.name}`}
+                    className={`relative flex w-[74px] flex-col items-center gap-1.5 rounded-xl border-2 bg-white p-2 text-center transition-all sm:w-[80px] disabled:opacity-50 ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
+                  >
+                    <span
+                      className="block h-9 w-9 rounded-full border border-black/10 shadow-inner sm:h-10 sm:w-10"
+                      style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(option.hex) ? option.hex : "#e5e7eb" }}
+                    />
+                    <span className="block w-full truncate text-[10px] font-semibold text-[var(--navy)]">{option.name}</span>
+                    {index === colorIndex ? (
+                      <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--orange)] text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className={sampleMode ? "pointer-events-none opacity-60" : ""}>
               <QuantityPanel product={product} slabs={activeSlabs} />

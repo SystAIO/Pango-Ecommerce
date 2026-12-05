@@ -46,7 +46,7 @@ export default function Footer({ site = DEFAULT_SITE }: { site?: CorporateSite }
       <div className="bg-[#081429] text-white">
         <div className="site-wrap grid gap-10 py-14 lg:grid-cols-[1.5fr_repeat(3,0.8fr)_1.2fr]">
           <div>
-            <Image src={site.logo} alt={site.name} width={140} height={76} className="invert h-12 w-auto object-contain" />
+            <Image src={site.logo} alt={site.name} width={140} height={76} className="invert mix-blend-screen h-12 w-auto object-contain" />
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/55">{site.footerIntro}</p>
             <div className="mt-5 flex gap-2">
               <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10"><SocialIcon name="instagram" /></a>
