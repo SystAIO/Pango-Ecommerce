@@ -161,9 +161,9 @@ export default function CorporateCheckout() {
         <main className="site-wrap py-16">
           <div className="mx-auto max-w-xl rounded-3xl border border-emerald-200 bg-emerald-50/60 p-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <h1 className="mt-4 text-2xl font-extrabold text-[var(--ink)]">Your order has been recorded.</h1>
+            <h1 className="mt-4 text-2xl font-extrabold text-[var(--ink)]">Thank you for your order.</h1>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              Our team will be reaching out within 24 hours.
+              Our team will connect with you shortly.
             </p>
             <p className="mt-3 text-xs text-[var(--muted)]">
               Order number: <span className="font-extrabold text-[var(--ink)]">{placed.id}</span>
@@ -234,7 +234,7 @@ export default function CorporateCheckout() {
                 </div>
                 <div>
                   <label className={labelClass}>Pincode *</label>
-                  <input className={inputClass} inputMode="numeric" value={form.pincode} onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })} placeholder="826001" />
+                  <input className={inputClass} inputMode="numeric" value={form.pincode} onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })} placeholder="6-digit pincode" />
                   {errors.pincode ? <p className="mt-1 text-[11px] text-rose-600">{errors.pincode}</p> : null}
                 </div>
                 <div className="sm:col-span-2">
@@ -248,12 +248,12 @@ export default function CorporateCheckout() {
                 </div>
                 <div>
                   <label className={labelClass}>City *</label>
-                  <input className={inputClass} value={form.city} onChange={(e) => set({ city: e.target.value })} placeholder="Dhanbad" />
+                  <input className={inputClass} value={form.city} onChange={(e) => set({ city: e.target.value })} placeholder="Your city" />
                   {errors.city ? <p className="mt-1 text-[11px] text-rose-600">{errors.city}</p> : null}
                 </div>
                 <div>
                   <label className={labelClass}>State *</label>
-                  <input className={inputClass} value={form.state} onChange={(e) => set({ state: e.target.value })} placeholder="Jharkhand" />
+                  <input className={inputClass} value={form.state} onChange={(e) => set({ state: e.target.value })} placeholder="Your state" />
                   {errors.state ? <p className="mt-1 text-[11px] text-rose-600">{errors.state}</p> : null}
                 </div>
                 <div className="sm:col-span-2">
@@ -270,7 +270,7 @@ export default function CorporateCheckout() {
 
               {submitError ? <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-[11px] font-bold text-rose-700">{submitError}</p> : null}
               <button type="button" onClick={placeOrder} disabled={submitting} className="btn-accent mt-6 w-full justify-center text-sm disabled:opacity-60">
-                {submitting ? "Please wait…" : isSampleCart ? "CONTINUE" : `PLACE ORDER · ${inr(totals.total)}`}
+                {submitting ? "Please wait…" : `PLEASE ORDER · ${inr(totals.total)}`}
               </button>
               <p className="mt-3 text-center text-[11px] text-[var(--muted)]">
                 Questions? Email {DEFAULT_SITE.email} or call {DEFAULT_SITE.phoneDisplay}.

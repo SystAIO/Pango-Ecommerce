@@ -68,10 +68,10 @@ export default function DesignOrderPanel({
         <span className="block text-[11px] font-semibold text-white/85">Upload logo &amp; preview instantly</span>
       </button>
 
-      {/* Upload info */}
-      <div className="rounded-xl border border-[var(--line)] bg-white px-5 py-4 text-center">
-        <p className="text-sm font-extrabold text-[var(--ink)]">⬆️ Just Upload Your Logo</p>
-        <p className="mt-1 text-xs text-[var(--muted)]">Our team will design &amp; share preview for approval</p>
+      {/* Upload info — highlighted, this is the primary action on the page */}
+      <div className="rounded-xl border-2 border-[var(--accent)] bg-[#fff3ed] px-5 py-4 text-center shadow-[0_0_0_4px_rgba(255,90,42,0.08)]">
+        <p className="text-sm font-extrabold text-[var(--accent-dark)]">⬆️ Just Upload Your Logo</p>
+        <p className="mt-1 text-xs font-semibold text-[#8a4b12]">Our team will design &amp; share preview for approval</p>
       </div>
 
       {/* Upload box */}

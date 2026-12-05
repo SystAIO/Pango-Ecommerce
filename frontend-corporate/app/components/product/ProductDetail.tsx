@@ -31,6 +31,7 @@ export default function ProductDetail({
   fabrics,
   gallery: galleryProp,
   slabs,
+  fabricPrices,
   ctaLabel,
   assurance,
   sampleMode,
@@ -40,6 +41,7 @@ export default function ProductDetail({
   fabrics?: FabricOption[];
   gallery?: string[];
   slabs?: PriceSlab[];
+  fabricPrices?: Record<string, number[]>;
   ctaLabel?: string;
   assurance?: string;
   sampleMode?: boolean;
@@ -59,6 +61,15 @@ export default function ProductDetail({
 
   const color = product.colors[colorIndex];
   const savePct = Math.round((1 - product.basePrice / product.mrp) * 100);
+
+  // Each fabric can have its own price table; the selected fabric drives both
+  // the quantity palette and the price shown in the cart.
+  const selectedFabricName = fabrics?.[fabricIndex]?.name.toLowerCase() ?? "";
+  const fabricPriceList = fabricPrices?.[selectedFabricName];
+  const activeSlabs =
+    fabricPriceList && slabs?.length
+      ? slabs.map((slab, index) => ({ ...slab, price: fabricPriceList[index] ?? slab.price }))
+      : slabs;
 
   // Restore the colour chosen in a previously saved design.
   useEffect(() => {
@@ -214,12 +225,13 @@ export default function ProductDetail({
                     disabled={sampleMode}
                     onClick={() => { setColorIndex(index); setGalleryIndex(0); }}
                     aria-label={`Select ${option.name}`}
-                    className={`relative w-[68px] rounded-xl border-2 bg-white p-1 text-center transition-all sm:w-[74px] disabled:opacity-50 ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
+                    className={`relative flex w-[74px] flex-col items-center gap-1.5 rounded-xl border-2 bg-white p-2 text-center transition-all sm:w-[80px] disabled:opacity-50 ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
                   >
-                    <span className="relative mx-auto block aspect-square w-full overflow-hidden rounded-lg bg-[var(--soft)]">
-                      <Image src={option.image} alt={option.name} fill sizes="74px" className="object-cover" />
-                    </span>
-                    <span className="mt-1 block truncate text-[10px] font-semibold text-[var(--navy)]">{option.name}</span>
+                    <span
+                      className="block h-9 w-9 rounded-full border border-black/10 shadow-inner sm:h-10 sm:w-10"
+                      style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(option.hex) ? option.hex : "#e5e7eb" }}
+                    />
+                    <span className="block w-full truncate text-[10px] font-semibold text-[var(--navy)]">{option.name}</span>
                     {index === colorIndex ? (
                       <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--orange)] text-white">
                         <Check className="h-2.5 w-2.5" />
@@ -265,7 +277,7 @@ export default function ProductDetail({
             ) : null}
 
             <div className={sampleMode ? "pointer-events-none opacity-60" : ""}>
-              <QuantityPanel product={product} slabs={slabs} />
+              <QuantityPanel product={product} slabs={activeSlabs} />
             </div>
             {sampleMode ? (
               <p className="mt-2 text-[11px] font-semibold text-emerald-700">Sample mode · options locked to 1 piece.</p>
@@ -273,7 +285,7 @@ export default function ProductDetail({
 
             <DesignOrderPanel
               product={product}
-              slabs={slabs}
+              slabs={activeSlabs}
               ctaLabel={ctaLabel}
               assurance={assurance}
               sampleMode={sampleMode}
@@ -293,7 +305,7 @@ export default function ProductDetail({
                     size: line.size,
                     quantity: line.quantity,
                     mrp: product.mrp,
-                    slabs: slabs ?? [],
+                    slabs: activeSlabs ?? [],
                     isSample: sampleMode === true,
                     logoDataUrl: logoDataUrl || designPreview || "",
                     voiceNoteDataUrl,

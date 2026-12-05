@@ -228,7 +228,7 @@ function AddressFields({
             className={inputClass}
             value={value.city}
             onChange={(e) => set({ city: e.target.value })}
-            placeholder={SITE.city}
+            placeholder="Your city"
           />
           <FieldError message={errors.city} />
         </div>
@@ -241,7 +241,7 @@ function AddressFields({
             className={inputClass}
             value={value.state}
             onChange={(e) => set({ state: e.target.value })}
-            placeholder={SITE.state}
+            placeholder="Your state"
           />
           <FieldError message={errors.state} />
         </div>
@@ -669,6 +669,10 @@ export default function CheckoutPage() {
               <span className="font-bold text-slate-900">{formatINR(placedOrder.total)}</span>.
             </p>
           )}
+
+          <p className="mt-4 text-sm font-semibold text-slate-800">
+            Thank you for your order. Our team will connect with you shortly.
+          </p>
 
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-left">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">

@@ -33,6 +33,7 @@ export type ProductPageConfig = {
   gallery: string[];
   colors: ProductColorConfig[];
   fabrics: string[];
+  fabricPrices: Record<string, number[]>;
   slabs: PriceSlabConfig[];
   sizes: string[];
   details: string[];
@@ -42,40 +43,50 @@ export type ProductPageConfig = {
 
 export type CorporateProductsConfig = Record<CorporateProductKey, ProductPageConfig>;
 
-const commonSizes = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+const commonSizes = ["S", "M", "L", "XL", "2XL", "3XL"];
 
-const teeRawColors: [string, string, string][] = [
-  ["Black", "black", "#1c1c1e"], ["Navy", "navy", "#1b2f63"], ["Red", "red", "#c0272d"],
-  ["Gray", "gray", "#a9a9a9"], ["White", "white", "#f4f4f4"], ["Maroon", "maroon", "#6d1f2e"],
-  ["Royal Blue", "royal-blue", "#204a9c"], ["Orange", "orange", "#e2701e"],
-  ["Purple", "purple", "#6f3d9c"], ["Pink", "pink", "#e9a3b8"], ["Yellow", "yellow", "#e8c327"],
-  ["Sky Blue", "sky-blue", "#8fc3e6"], ["Dark Green", "dark-green", "#1c5237"],
-  ["Lime", "lime", "#9fc62a"], ["Green", "green", "#2f8a4d"],
+const poloRawColors: [string, string, string][] = [
+  ["Black", "#1c1c1e", "/images/studio/tee-front-black.png"],
+  ["Navy", "#1b2f63", "/images/studio/tee-front-navy.png"],
+  ["White", "#f4f4f4", "/images/studio/tee-front-white.png"],
+  ["Wine", "#6d1f2e", "/images/studio/tee-front-maroon.png"],
+  ["Gray", "#a9a9a9", "/images/studio/tee-front-gray.png"],
+  ["B.Green", "#1c5237", "/images/studio/tee-front-darkgreen.png"],
+  ["Sky", "#8fc3e6", "/images/studio/tee-front-skyblue.png"],
 ];
 const hoodieRawColors: [string, string, string][] = [
-  ["Black", "black", "#1c1c1e"], ["Navy", "navy", "#1b2f63"], ["Gray", "gray", "#9b9b9b"],
-  ["Maroon", "maroon", "#6d1f2e"], ["Royal Blue", "royal-blue", "#204a9c"],
+  ["Black", "#1c1c1e", "/images/studio/hoodie-black-front.png"],
+  ["Gray", "#9b9b9b", "/images/studio/hoodie-gray-front.png"],
+  ["Wine", "#6d1f2e", "/images/studio/hoodie-maroon-front.png"],
+  ["Navy", "#1b2f63", "/images/studio/hoodie-navy-front.png"],
 ];
-const teeColors: ProductColorConfig[] = teeRawColors.map(([name, slug, hex]) => ({
-  name, hex,
-  image: `/images/studio/tee-front-${slug}.png`,
-  backImage: `/images/studio/tee-back-${slug}.png`,
-}));
-const hoodieColors: ProductColorConfig[] = hoodieRawColors.map(([name, slug, hex]) => ({
-  name, hex,
-  image: `/images/studio/hoodie-${slug}-front.png`,
-  backImage: `/images/studio/hoodie-${slug}-back.png`,
-}));
+const makeColors = (rows: [string, string, string][]): ProductColorConfig[] =>
+  rows.map(([name, hex, image]) => ({
+    name, hex, image, backImage: image.replace("-front-", "-back-"),
+  }));
+const teeColors = makeColors(poloRawColors);
+const hoodieColors = makeColors(hoodieRawColors);
 
 const qtyRanges: [number, number, string][] = [
-  [2, 2, "2 pcs"], [3, 5, "3-5 pcs"], [6, 10, "6-10 pcs"], [11, 14, "11-14 pcs"],
-  [15, 19, "15-19 pcs"], [20, 29, "20-29 pcs"], [30, 49, "30-49 pcs"],
-  [50, 75, "50-75 pcs"], [76, 9999, "76-100 pcs"],
+  [2, 2, "2"], [3, 10, "3-10"], [11, 20, "11-20"], [21, 50, "21-50"],
+  [51, 75, "51-75"], [76, 100, "76-100"], [101, 9999, "100 and above"],
 ];
 const makeSlabs = (prices: number[]): PriceSlabConfig[] =>
-  qtyRanges.map(([min, max, label], index) => ({ min, max, label, price: prices[index] }));
-const teeSlabs = makeSlabs([761, 672, 577, 557, 546, 519, 494, 462, 430]);
-const hoodieSlabs = makeSlabs([1120, 986, 851, 818, 806, 762, 728, 683, 638]);
+  qtyRanges.map(([min, max, label], index) => ({ min, max, label, price: prices[index] ?? prices[prices.length - 1] }));
+const poloFabricPrices: Record<string, number[]> = {
+  activewear: [400, 380, 360, 340, 325, 300, 295],
+  spun: [500, 475, 450, 428, 400, 386, 367],
+  "100% cotton": [600, 570, 541, 514, 489, 464, 441],
+  "cotton spandex": [750, 712, 677, 643, 610, 580, 550],
+};
+const roundNeckFabricPrices: Record<string, number[]> = {
+  activewear: [350, 332, 315, 300, 285, 270, 255],
+  "100% cotton": [450, 427, 406, 385, 366, 348, 330],
+  "cotton spandex": [550, 522, 496, 471, 447, 425, 404],
+};
+const poloSlabs = makeSlabs(poloFabricPrices.activewear);
+const roundNeckSlabs = makeSlabs(roundNeckFabricPrices.activewear);
+const hoodieSlabs = makeSlabs([1100, 1045, 993, 943, 896, 851, 809]);
 
 export const DEFAULT_PRODUCT_PAGES: CorporateProductsConfig = {
   polo: {
@@ -83,15 +94,16 @@ export const DEFAULT_PRODUCT_PAGES: CorporateProductsConfig = {
     eyebrow: "Polo T-Shirts",
     title: "Customized Polo T-Shirt With Your Company Logo",
     kind: "Printed T-Shirts",
-    basePrice: 761,
-    mrp: 915,
+    basePrice: 400,
+    mrp: 500,
     rating: 4.3,
     reviewCount: 1024,
     orders: "12,240+ Orders Delivered",
     gallery: ["/images/studio/tee-front-navy.png", "/images/real/tee-lifestyle.jpg", "/images/real/tee-flatlay.jpg"],
     colors: teeColors,
-    fabrics: ["SAP", "Melange", "Cotton", "Spun"],
-    slabs: teeSlabs,
+    fabrics: ["Activewear", "Spun", "100% Cotton", "Cotton Spandex"],
+    fabricPrices: poloFabricPrices,
+    slabs: poloSlabs,
     sizes: commonSizes,
     details: [
       "200 GSM matty-cotton blend — lightweight, breathable and wrinkle resistant",
@@ -107,15 +119,16 @@ export const DEFAULT_PRODUCT_PAGES: CorporateProductsConfig = {
     eyebrow: "Round-neck T-Shirts",
     title: "Customized Round Neck T-Shirt With Your Company Logo",
     kind: "Printed Round Neck T-Shirts",
-    basePrice: 761,
-    mrp: 915,
+    basePrice: 350,
+    mrp: 440,
     rating: 4.3,
     reviewCount: 1024,
     orders: "12,240+ Orders Delivered",
     gallery: ["/images/studio/tee-front-navy.png", "/images/real/friends-tees.jpg", "/images/real/tee-flatlay.jpg"],
     colors: teeColors,
-    fabrics: ["Cotton", "Lykra", "Polyster", "Activewear"],
-    slabs: teeSlabs,
+    fabrics: ["Activewear", "100% Cotton", "Cotton Spandex"],
+    fabricPrices: roundNeckFabricPrices,
+    slabs: roundNeckSlabs,
     sizes: commonSizes,
     details: [
       "180 GSM cotton-rich fabric — soft, breathable and easy to wear all day",
@@ -131,14 +144,15 @@ export const DEFAULT_PRODUCT_PAGES: CorporateProductsConfig = {
     eyebrow: "Custom Hoodies",
     title: "Customized Hoodies With Your Company Logo",
     kind: "Printed Hoodies",
-    basePrice: 1120,
-    mrp: 1344,
+    basePrice: 1100,
+    mrp: 1320,
     rating: 4.5,
     reviewCount: 864,
     orders: "8,600+ Orders Delivered",
     gallery: ["/images/studio/hoodie-navy-front.png", "/images/real/hoodie-lifestyle.jpg", "/images/real/hoodie-portrait.jpg"],
     colors: hoodieColors,
     fabrics: [],
+    fabricPrices: {},
     slabs: hoodieSlabs,
     sizes: commonSizes,
     details: [

@@ -5,9 +5,6 @@
  */
 
 import {
-  FABRICS_BY_CATEGORY,
-  qtyPriceTable,
-  qtySlabs,
   products,
   type CorporateProduct,
   type FabricOption,
@@ -40,6 +37,7 @@ export type ProductPageConfig = {
   gallery: string[];
   colors: ProductColorConfig[];
   fabrics: string[];
+  fabricPrices: Record<string, number[]>;
   slabs: PriceSlabConfig[];
   sizes: string[];
   details: string[];
@@ -50,31 +48,58 @@ export type ProductPageConfig = {
 export type ProductKey = "polo" | "roundNeck" | "hoodie";
 export type ProductPages = Record<ProductKey, ProductPageConfig>;
 
-const sizes = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+const sizes = ["S", "M", "L", "XL", "2XL", "3XL"];
 
-const toColorConfigs = (product: CorporateProduct): ProductColorConfig[] =>
-  product.colors.map((color) => ({
-    name: color.name, hex: color.hex, image: color.image, backImage: color.backImage,
-  }));
-const teeColors = toColorConfigs(products.tshirts);
-const hoodieColors = toColorConfigs(products.hoodies);
-const slabsFor = (slug: CorporateProduct["slug"]): PriceSlabConfig[] =>
-  qtySlabs.map((slab, index) => ({
-    min: slab.min, max: slab.max, label: slab.label, price: qtyPriceTable[slug][index],
-  }));
-const teeSlabs = slabsFor("tshirts");
-const hoodieSlabs = slabsFor("hoodies");
+const teeColors: ProductColorConfig[] = [
+  ["Black", "#1c1c1e", "/images/studio/tee-front-black.png"],
+  ["Navy", "#1b2f63", "/images/studio/tee-front-navy.png"],
+  ["White", "#f4f4f4", "/images/studio/tee-front-white.png"],
+  ["Wine", "#6d1f2e", "/images/studio/tee-front-maroon.png"],
+  ["Gray", "#a9a9a9", "/images/studio/tee-front-gray.png"],
+  ["B.Green", "#1c5237", "/images/studio/tee-front-darkgreen.png"],
+  ["Sky", "#8fc3e6", "/images/studio/tee-front-skyblue.png"],
+].map(([name, hex, image]) => ({ name, hex, image, backImage: image.replace("-front-", "-back-") }));
+
+const hoodieColors: ProductColorConfig[] = [
+  ["Black", "#1c1c1e", "/images/studio/hoodie-black-front.png"],
+  ["Gray", "#9b9b9b", "/images/studio/hoodie-gray-front.png"],
+  ["Wine", "#6d1f2e", "/images/studio/hoodie-maroon-front.png"],
+  ["Navy", "#1b2f63", "/images/studio/hoodie-navy-front.png"],
+].map(([name, hex, image]) => ({ name, hex, image, backImage: image.replace("-front-", "-back-") }));
+
+const ranges: [number, number, string][] = [
+  [2, 2, "2"], [3, 10, "3-10"], [11, 20, "11-20"], [21, 50, "21-50"],
+  [51, 75, "51-75"], [76, 100, "76-100"], [101, 9999, "100 and above"],
+];
+const makeSlabs = (prices: number[]): PriceSlabConfig[] =>
+  ranges.map(([min, max, label], index) => ({ min, max, label, price: prices[index] ?? prices[prices.length - 1] }));
+
+const poloFabricPrices: Record<string, number[]> = {
+  activewear: [400, 380, 360, 340, 325, 300, 295],
+  spun: [500, 475, 450, 428, 400, 386, 367],
+  "100% cotton": [600, 570, 541, 514, 489, 464, 441],
+  "cotton spandex": [750, 712, 677, 643, 610, 580, 550],
+};
+const roundNeckFabricPrices: Record<string, number[]> = {
+  activewear: [350, 332, 315, 300, 285, 270, 255],
+  "100% cotton": [450, 427, 406, 385, 366, 348, 330],
+  "cotton spandex": [550, 522, 496, 471, 447, 425, 404],
+};
+const poloSlabs = makeSlabs(poloFabricPrices.activewear);
+const roundNeckSlabs = makeSlabs(roundNeckFabricPrices.activewear);
+const hoodieSlabs = makeSlabs([1100, 1045, 993, 943, 896, 851, 809]);
 
 export const DEFAULT_PRODUCT_PAGES: ProductPages = {
   polo: {
     name: "Polo T-Shirt", eyebrow: "Polo T-Shirts",
     title: "Customized Polo T-Shirt With Your Company Logo", kind: "Printed T-Shirts",
-    basePrice: 761, mrp: 915, rating: 4.3, reviewCount: 1024,
+    basePrice: 400, mrp: 500, rating: 4.3, reviewCount: 1024,
     orders: "12,240+ Orders Delivered",
     gallery: ["/images/studio/tee-front-navy.png", "/images/real/tee-lifestyle.jpg", "/images/real/tee-flatlay.jpg"],
     colors: teeColors,
-    fabrics: FABRICS_BY_CATEGORY.polo.map((f) => f.name),
-    slabs: teeSlabs, sizes,
+    fabrics: ["Activewear", "Spun", "100% Cotton", "Cotton Spandex"],
+    fabricPrices: poloFabricPrices,
+    slabs: poloSlabs, sizes,
     details: [
       "200 GSM matty-cotton blend — lightweight, breathable and wrinkle resistant",
       "DTF printing, done in-house; front and back printing available",
@@ -87,12 +112,13 @@ export const DEFAULT_PRODUCT_PAGES: ProductPages = {
   roundNeck: {
     name: "Round Neck T-Shirt", eyebrow: "Round-neck T-Shirts",
     title: "Customized Round Neck T-Shirt With Your Company Logo", kind: "Printed Round Neck T-Shirts",
-    basePrice: 761, mrp: 915, rating: 4.3, reviewCount: 1024,
+    basePrice: 350, mrp: 440, rating: 4.3, reviewCount: 1024,
     orders: "12,240+ Orders Delivered",
     gallery: ["/images/studio/tee-front-navy.png", "/images/real/friends-tees.jpg", "/images/real/tee-flatlay.jpg"],
     colors: teeColors,
-    fabrics: FABRICS_BY_CATEGORY["round-neck"].map((f) => f.name),
-    slabs: teeSlabs, sizes,
+    fabrics: ["Activewear", "100% Cotton", "Cotton Spandex"],
+    fabricPrices: roundNeckFabricPrices,
+    slabs: roundNeckSlabs, sizes,
     details: [
       "180 GSM cotton-rich fabric — soft, breathable and easy to wear all day",
       "DTF printing, done in-house; front and back printing available",
@@ -105,11 +131,12 @@ export const DEFAULT_PRODUCT_PAGES: ProductPages = {
   hoodie: {
     name: "Hoodies", eyebrow: "Custom Hoodies",
     title: "Customized Hoodies With Your Company Logo", kind: "Printed Hoodies",
-    basePrice: 1120, mrp: 1344, rating: 4.5, reviewCount: 864,
+    basePrice: 1100, mrp: 1320, rating: 4.5, reviewCount: 864,
     orders: "8,600+ Orders Delivered",
     gallery: ["/images/studio/hoodie-navy-front.png", "/images/real/hoodie-lifestyle.jpg", "/images/real/hoodie-portrait.jpg"],
     colors: hoodieColors,
     fabrics: [],
+    fabricPrices: {},
     slabs: hoodieSlabs, sizes,
     details: [
       "Heavyweight fleece — soft inside, durable outside",
@@ -150,10 +177,11 @@ export function applyProductPage(
   gallery: string[];
   fabrics: FabricOption[];
   slabs: PriceSlabConfig[];
+  fabricPrices: Record<string, number[]>;
   ctaLabel: string;
   assurance: string;
 } {
-  const colors = (page.colors.length ? page.colors : toColorConfigs(base)).map((color, index) => ({
+  const colors = (page.colors.length ? page.colors : teeColors).map((color, index) => ({
     name: color.name || `Colour ${index + 1}`,
     slug: color.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || `color-${index + 1}`,
     hex: color.hex,
@@ -185,7 +213,10 @@ export function applyProductPage(
     product,
     gallery: page.gallery,
     fabrics,
-    slabs: page.slabs.length ? page.slabs : slabsFor(base.slug),
+    slabs: page.slabs.length ? page.slabs : hoodieSlabs,
+    fabricPrices: Object.fromEntries(
+      Object.entries(page.fabricPrices ?? {}).map(([name, prices]) => [name.toLowerCase(), prices])
+    ),
     ctaLabel: page.ctaLabel,
     assurance: page.assurance,
   };

@@ -82,6 +82,19 @@ check("colour image is editable", styled.polo.colors[0].image === "/uploads/corp
 check("unsafe back image is rejected", styled.polo.colors[0].backImage === DEFAULT_PRODUCT_PAGES.polo.colors[0].backImage);
 check("pricing slab is editable", styled.polo.slabs.length === 1 && styled.polo.slabs[0].price === 700);
 check("slab range is ordered", styled.polo.slabs[0].min === 2 && styled.polo.slabs[0].max === 4);
+check("seven quantity slabs by default", DEFAULT_PRODUCT_PAGES.polo.slabs.length === 7);
+check("quantity labels match the palette", DEFAULT_PRODUCT_PAGES.polo.slabs.map((s) => s.label).join(",") === "2,3-10,11-20,21-50,51-75,76-100,100 and above");
+check("polo fabrics are the four requested", DEFAULT_PRODUCT_PAGES.polo.fabrics.join("|") === "Activewear|Spun|100% Cotton|Cotton Spandex");
+check("polo colours are the seven requested", DEFAULT_PRODUCT_PAGES.polo.colors.length === 7);
+check("fabric prices have seven steps", DEFAULT_PRODUCT_PAGES.polo.fabricPrices["cotton spandex"].join(",") === "750,712,677,643,610,580,550");
+check("fabric prices are editable", mergeProductPages({ polo: { fabricPrices: { Activewear: [1, 2, 3, 4, 5, 6, 7] } } }).polo.fabricPrices.activewear.join(",") === "1,2,3,4,5,6,7");
+check("round neck uses the same colours", DEFAULT_PRODUCT_PAGES.roundNeck.colors.map((c) => c.name).join(",") === DEFAULT_PRODUCT_PAGES.polo.colors.map((c) => c.name).join(","));
+check("round neck fabrics are the three requested", DEFAULT_PRODUCT_PAGES.roundNeck.fabrics.join("|") === "Activewear|100% Cotton|Cotton Spandex");
+check("round neck fabric prices have seven steps", DEFAULT_PRODUCT_PAGES.roundNeck.fabricPrices["100% cotton"].join(",") === "450,427,406,385,366,348,330");
+check("four XL removed from every size list", Object.values(DEFAULT_PRODUCT_PAGES).every((page) => page.sizes.includes("4XL") === false));
+check("hoodie starts at ₹1100", DEFAULT_PRODUCT_PAGES.hoodie.basePrice === 1100);
+check("hoodie colours are black, gray, wine, navy", DEFAULT_PRODUCT_PAGES.hoodie.colors.map((c) => c.name).join(",") === "Black,Gray,Wine,Navy");
+check("hoodie prices step down about 5%", DEFAULT_PRODUCT_PAGES.hoodie.slabs.map((s) => s.price).join(",") === "1100,1045,993,943,896,851,809");
 
 console.log("\ncorporate orders");
 const order = sanitiseCorporateOrder({

@@ -96,9 +96,13 @@ export default function CartProvider({ children }: { children: React.ReactNode }
         const id = keys[position];
         const index = next.findIndex((item) => item.id === id);
         if (index >= 0) {
-          next[index] = { ...next[index], quantity: next[index].quantity + line.quantity };
+          // A sample is a single piece — repeated clicks must not stack quantity.
+          // Different sample products still get their own line.
+          if (!line.isSample) {
+            next[index] = { ...next[index], quantity: next[index].quantity + line.quantity };
+          }
         } else {
-          next.push({ ...line, id });
+          next.push({ ...line, id, quantity: line.isSample ? 1 : line.quantity });
         }
       });
       return next;
