@@ -89,10 +89,12 @@ export default function CorporateCheckout() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const set = (patch: Partial<Form>) => setForm((current) => ({ ...current, ...patch }));
 
-  const placeOrder = () => {
+  const placeOrder = async () => {
     const next: Record<string, string> = {};
     if (!form.fullName.trim()) next.fullName = "Enter your full name";
     if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email";
@@ -104,23 +106,51 @@ export default function CorporateCheckout() {
     setErrors(next);
     if (Object.keys(next).length || items.length === 0) return;
 
-    const order: PlacedOrder = {
-      id: `PC-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`,
-      createdAt: new Date().toISOString(),
-      customer: form,
-      items,
-      totals,
-    };
+    setSubmitting(true);
+    setSubmitError("");
     try {
-      const raw = window.localStorage.getItem("pango-corporate-orders");
-      const existing = raw ? (JSON.parse(raw) as PlacedOrder[]) : [];
-      window.localStorage.setItem("pango-corporate-orders", JSON.stringify([order, ...existing]));
-    } catch {
-      /* storage optional */
+      const response = await fetch("/api/corporate-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          customer: form,
+          items: items.map((item) => ({
+            productSlug: item.productSlug,
+            productName: item.productName,
+            title: item.title,
+            color: item.color,
+            fabric: item.fabric,
+            size: item.size,
+            quantity: item.quantity,
+            mrp: item.mrp,
+          })),
+          totals,
+          isSample: items.some((item) => item.isSample),
+          logoDataUrl: items.find((item) => item.logoDataUrl)?.logoDataUrl ?? "",
+          voiceNoteDataUrl: items.find((item) => item.voiceNoteDataUrl)?.voiceNoteDataUrl ?? "",
+          additionalMessage: items.find((item) => item.additionalMessage)?.additionalMessage ?? "",
+        }),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        order?: { id: string; createdAt: string };
+      };
+      if (!response.ok || !data.order) throw new Error(data.error || "Could not place the order");
+      setPlaced({
+        id: data.order.id,
+        createdAt: data.order.createdAt,
+        customer: form,
+        items,
+        totals,
+      });
+      clearCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Could not place the order");
+    } finally {
+      setSubmitting(false);
     }
-    clearCart();
-    setPlaced(order);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (placed) {
@@ -233,8 +263,9 @@ export default function CorporateCheckout() {
                 <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> Pan-India delivery</span>
               </div>
 
-              <button type="button" onClick={placeOrder} className="btn-accent mt-6 w-full justify-center text-sm">
-                PLACE ORDER · {inr(totals.total)}
+              {submitError ? <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-[11px] font-bold text-rose-700">{submitError}</p> : null}
+              <button type="button" onClick={placeOrder} disabled={submitting} className="btn-accent mt-6 w-full justify-center text-sm disabled:opacity-60">
+                {submitting ? "Placing order…" : `PLACE ORDER · ${inr(totals.total)}`}
               </button>
               <p className="mt-3 text-center text-[11px] text-[var(--muted)]">
                 Questions? Email {DEFAULT_SITE.email} or call {DEFAULT_SITE.phoneDisplay}.

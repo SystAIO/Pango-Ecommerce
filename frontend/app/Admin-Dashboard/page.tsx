@@ -19,6 +19,7 @@ import CollectionEditor from './CollectionEditor';
 import ReferralEditor from './ReferralEditor';
 import CorporateEditor from './CorporateEditor';
 import CorporateProductEditor from './CorporateProductEditor';
+import CorporateOrderManager from './CorporateOrderManager';
 import InventoryManager from './InventoryManager';
 import OrderManager from './OrderManager';
 import ReviewManager from './ReviewManager';
@@ -836,6 +837,7 @@ const AdminDashboard = () => {
     { id: 'subdomain', label: 'Subdomain & Content' },
     { id: 'cards', label: 'Homepage Cards' },
     { id: 'products', label: 'Customize Product' },
+    { id: 'orders', label: 'Order Details' },
   ];
   const manageTabs = [
     { id: 'combos', label: 'Combo Products' },
@@ -2291,6 +2293,7 @@ const AdminDashboard = () => {
           {activeTab === 'corporate' && corporateSub === 'subdomain' && <CorporateEditor section="site" />}
           {activeTab === 'corporate' && corporateSub === 'cards' && <CorporateEditor section="cards" />}
           {activeTab === 'corporate' && corporateSub === 'products' && <CorporateProductEditor />}
+          {activeTab === 'corporate' && corporateSub === 'orders' && <CorporateOrderManager />}
 
           {/* ═══════════════════════════════════════════════════════════
               PARENT TAB: CUSTOMIZE — secondary navigation

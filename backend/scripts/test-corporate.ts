@@ -7,6 +7,7 @@ import {
   DEFAULT_PRODUCT_PAGES,
   mergeProductPages,
 } from "../lib/corporate-products-config";
+import { sanitiseCorporateOrder } from "../lib/corporate-orders";
 
 let failures = 0;
 const check = (label: string, pass: boolean) => {
@@ -80,6 +81,23 @@ check("colour image is editable", styled.polo.colors[0].image === "/uploads/corp
 check("unsafe back image is rejected", styled.polo.colors[0].backImage === DEFAULT_PRODUCT_PAGES.polo.colors[0].backImage);
 check("pricing slab is editable", styled.polo.slabs.length === 1 && styled.polo.slabs[0].price === 700);
 check("slab range is ordered", styled.polo.slabs[0].min === 2 && styled.polo.slabs[0].max === 4);
+
+console.log("\ncorporate orders");
+const order = sanitiseCorporateOrder({
+  customer: { fullName: "Asha", phone: "9876543210", email: "asha@example.com" },
+  items: [{ title: "Polo T-Shirt", size: "M", quantity: 2, fabric: "Cotton" }],
+  totals: { pieces: 2, total: 1339 },
+  isSample: true,
+  logoDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+  voiceNoteDataUrl: "javascript:alert(1)",
+  additionalMessage: "Blue logo please",
+});
+check("valid order is accepted", order !== null);
+check("sample flag is stored", order?.isSample === true);
+check("logo data URL is kept", order?.logoDataUrl.startsWith("data:image/png") === true);
+check("unsafe voice note is rejected", order?.voiceNoteDataUrl === "");
+check("additional message is stored", order?.additionalMessage === "Blue logo please");
+check("order without contact is rejected", sanitiseCorporateOrder({ items: [{}] }) === null);
 
 console.log(`\n${failures === 0 ? "CORPORATE OK" : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

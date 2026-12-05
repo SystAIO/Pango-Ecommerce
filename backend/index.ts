@@ -44,6 +44,8 @@ import navbarMenuRouter from "./routes/navbar-menu/route";
 import referralConfigRouter from "./routes/referral-config/route";
 import corporateConfigRouter from "./routes/corporate-config/route";
 import corporateProductsRouter from "./routes/corporate-products/route";
+import corporateOrdersRouter from "./routes/corporate-orders/route";
+import corporateOrderIdRouter from "./routes/corporate-orders/[id]/route";
 import ordersRouter from "./routes/orders/route";
 import orderIdRouter from "./routes/orders/[id]/route";
 import paymentsCheckoutRouter from "./routes/payments/checkout/route";
@@ -63,7 +65,9 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 // The frontend proxies /api/* here, so CORS is a fallback for direct calls
 // (e.g. debugging against the backend port). Cookies ride on the proxy instead.
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
-app.use(express.json({ limit: "1mb" }));
+// Corporate orders carry base64 logo/voice-note attachments, so the JSON
+// limit needs headroom. File uploads still go through multer on /api/upload.
+app.use(express.json({ limit: "20mb" }));
 app.use(cookieParser());
 
 app.get("/api/health", (_req, res) => {
@@ -83,6 +87,8 @@ app.use("/api/navbar-menu", navbarMenuRouter);
 app.use("/api/referral-config", referralConfigRouter);
 app.use("/api/corporate-config", corporateConfigRouter);
 app.use("/api/corporate-products", corporateProductsRouter);
+app.use("/api/corporate-orders", corporateOrdersRouter);
+app.use("/api/corporate-orders", corporateOrderIdRouter);
 
 // Auth & account
 app.use("/api/auth/login", loginRouter);

@@ -32,6 +32,7 @@ export default function ProductDetail({
   slabs,
   ctaLabel,
   assurance,
+  sampleMode,
 }: {
   product: CorporateProduct;
   categoryLabel?: string;
@@ -40,6 +41,7 @@ export default function ProductDetail({
   slabs?: PriceSlab[];
   ctaLabel?: string;
   assurance?: string;
+  sampleMode?: boolean;
 }) {
   const [colorIndex, setColorIndex] = useState(1);
   const [fabricIndex, setFabricIndex] = useState(0);
@@ -49,6 +51,7 @@ export default function ProductDetail({
   const [studioImage, setStudioImage] = useState<string | undefined>();
   const [designPreview, setDesignPreview] = useState<string | null>(null);
   const [toast, setToast] = useState("");
+  const [logoDataUrl, setLogoDataUrl] = useState("");
   const [zoom, setZoom] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
   const { addItems } = useCart();
 
@@ -206,9 +209,10 @@ export default function ProductDetail({
                   <button
                     key={option.slug}
                     type="button"
+                    disabled={sampleMode}
                     onClick={() => { setColorIndex(index); setGalleryIndex(0); }}
                     aria-label={`Select ${option.name}`}
-                    className={`relative w-[68px] rounded-xl border-2 bg-white p-1 text-center transition-all sm:w-[74px] ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
+                    className={`relative w-[68px] rounded-xl border-2 bg-white p-1 text-center transition-all sm:w-[74px] disabled:opacity-50 ${index === colorIndex ? "border-[var(--orange)] shadow-md" : "border-transparent hover:border-[var(--line)]"}`}
                   >
                     <span className="relative mx-auto block aspect-square w-full overflow-hidden rounded-lg bg-[var(--soft)]">
                       <Image src={option.image} alt={option.name} fill sizes="74px" className="object-cover" />
@@ -238,9 +242,10 @@ export default function ProductDetail({
                     <button
                       key={fabric.slug}
                       type="button"
+                      disabled={sampleMode}
                       onClick={() => setFabricIndex(index)}
                       aria-pressed={index === fabricIndex}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-4 py-2.5 text-xs font-bold transition-all ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-4 py-2.5 text-xs font-bold transition-all disabled:opacity-50 ${
                         index === fabricIndex
                           ? "border-[var(--orange)] bg-white text-[var(--orange)] shadow-md"
                           : "border-[var(--line)] bg-white text-[var(--navy)] hover:border-[var(--orange)]"
@@ -257,15 +262,22 @@ export default function ProductDetail({
               </div>
             ) : null}
 
-            <QuantityPanel product={product} slabs={slabs} />
+            <div className={sampleMode ? "pointer-events-none opacity-60" : ""}>
+              <QuantityPanel product={product} slabs={slabs} />
+            </div>
+            {sampleMode ? (
+              <p className="mt-2 text-[11px] font-semibold text-emerald-700">Sample mode · options locked to 1 piece.</p>
+            ) : null}
 
             <DesignOrderPanel
               product={product}
               slabs={slabs}
               ctaLabel={ctaLabel}
               assurance={assurance}
+              sampleMode={sampleMode}
+              onLogoSelected={setLogoDataUrl}
               onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
-              onAddToCart={(items, instructions, voiceNote) => {
+              onAddToCart={(items, message, voiceNoteDataUrl) => {
                 const count = items.reduce((sum, item) => sum + item.quantity, 0);
                 const fabric = fabrics?.[fabricIndex]?.name ?? "";
                 addItems(
@@ -280,9 +292,13 @@ export default function ProductDetail({
                     quantity: line.quantity,
                     mrp: product.mrp,
                     slabs: slabs ?? [],
+                    isSample: sampleMode === true,
+                    logoDataUrl: logoDataUrl || designPreview || "",
+                    voiceNoteDataUrl,
+                    additionalMessage: message,
                   }))
                 );
-                setToast(`${fabric ? `${fabric} fabric, ` : ""}${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);
+                setToast(`${sampleMode ? "Sample" : `${fabric ? `${fabric} fabric, ` : ""}${count} pcs`} added to cart${voiceNoteDataUrl ? " with voice note" : ""}${message ? " with your message" : ""}`);
               }}
             />
 
@@ -293,6 +309,7 @@ export default function ProductDetail({
               onClose={() => { setStudioOpen(false); setStudioImage(undefined); }}
               onDone={(design, preview) => {
                 setDesignPreview(preview);
+                setLogoDataUrl(design.logoDataUrl || preview);
                 setColorIndex(Math.max(0, product.colors.findIndex((option) => option.slug === design.colorSlug)));
                 setStudioOpen(false);
                 setStudioImage(undefined);

@@ -17,6 +17,10 @@ export type CartItem = {
   mrp: number;
   /** Admin-editable price table captured when the item was added. */
   slabs: PriceSlab[];
+  isSample: boolean;
+  logoDataUrl: string;
+  voiceNoteDataUrl: string;
+  additionalMessage: string;
 };
 
 export type NewCartItem = Omit<CartItem, "id">;

@@ -60,6 +60,10 @@ export default function CartProvider({ children }: { children: React.ReactNode }
             parsed.map((item) => ({
               ...item,
               slabs: item.slabs?.length ? item.slabs : defaultSlabs(item.productSlug),
+              isSample: item.isSample === true,
+              logoDataUrl: item.logoDataUrl ?? "",
+              voiceNoteDataUrl: item.voiceNoteDataUrl ?? "",
+              additionalMessage: item.additionalMessage ?? "",
             }))
           );
         }

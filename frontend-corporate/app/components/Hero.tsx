@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRight, BadgeCheck, Star } from "lucide-react";
 import type { CorporateCard, CorporateSite } from "@/lib/corporate-content";
+import SampleChooser from "./SampleChooser";
 
 export default function Hero({
   site,
@@ -43,6 +44,7 @@ export default function Hero({
             <a href={site.ctaSecondaryHref} className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/10">
               {site.ctaSecondaryLabel} <ArrowRight className="h-4 w-4" />
             </a>
+            <SampleChooser />
           </div>
         </div>
 

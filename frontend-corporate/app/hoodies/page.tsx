@@ -11,8 +11,13 @@ export const metadata: Metadata = {
   description: "Printed hoodies with your logo. 5 colours, sizes S–4XL, free design preview and bulk discounts.",
 };
 
-export default async function HoodiesPage() {
+export default async function HoodiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sample?: string }>;
+}) {
   const { site } = await getCorporateConfig();
+  const { sample } = await searchParams;
   const pages = await getProductPages();
   const page = pages.hoodie;
   const view = applyProductPage(products.hoodies, page);
@@ -28,6 +33,7 @@ export default async function HoodiesPage() {
           gallery={view.gallery}
           ctaLabel={view.ctaLabel}
           assurance={view.assurance}
+          sampleMode={sample === "1"}
         />
       </main>
       <Footer site={site} />

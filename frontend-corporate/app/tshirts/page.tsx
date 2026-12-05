@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export default async function TShirtsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; sample?: string }>;
 }) {
   const { site } = await getCorporateConfig();
-  const { category } = await searchParams;
+  const { category, sample } = await searchParams;
   const pages = await getProductPages();
 
   // The navbar T-Shirt dropdown chooses which admin-edited page to show.
@@ -37,6 +37,7 @@ export default async function TShirtsPage({
           gallery={view.gallery}
           ctaLabel={view.ctaLabel}
           assurance={view.assurance}
+          sampleMode={sample === "1"}
         />
       </main>
       <Footer site={site} />
