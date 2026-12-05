@@ -1,6 +1,6 @@
 # Pango Corporate (subdomain frontend)
 
-PrintMine-inspired landing page for the corporate merchandise subdomain. It uses
+Pango-branded landing page for the corporate merchandise subdomain. It uses
 the **Pango logo** and shares the retail **backend** (`127.0.0.1:4100`) — there is
 no second database or API.
 

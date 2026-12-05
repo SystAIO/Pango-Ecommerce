@@ -1,8 +1,8 @@
 /**
  * Identity for the corporate subdomain.
  *
- * The visual language is PrintMine-inspired (navy + orange, card-based), but
- * the logo and contact details are Pango's — same business, separate storefront.
+ * Pango's own visual language (navy + orange, card-based) for the corporate
+ * storefront, using the Pango logo and contact details.
  * Edit the values here rather than hunting through components.
  */
 export const CORPORATE = {
@@ -26,19 +26,18 @@ export const CORPORATE = {
   facebook: "https://www.facebook.com/share/153Ha4Ydf7K/?mibextid=wwXIfr",
 
   /**
-   * Founder block copy — replace with the real founder when the site is
-   * rebranded. The "about" button was intentionally removed from this section
-   * (only "Talk to us" remains).
+   * Founder block copy for Pango. The "about" button was intentionally removed
+   * from this section (only "Talk to us" remains).
    */
   founder: {
     name: "Harsh Vardhan Agrawal",
-    role: "Founder & CEO, PrintMine.in · Raipur, Chhattisgarh",
-    badge: "Building since 2019",
+    role: "Founder & CEO, Pango Apparels · Dhanbad, Jharkhand",
+    badge: "Built for Indian teams",
     image: "/images/real/founder.jpg",
     paragraphs: [
-      "Hi, I'm Harsh Vardhan Agrawal, Founder & CEO of PrintMine.in.",
-      "I started PrintMine.in in 2019 with a simple idea — to make customization easy and accessible. What began with personalized products has today grown into a D2C brand offering print-on-demand products and customized corporate gifts with your company logo to businesses across India.",
-      "For me, PrintMine.in is more than just printing a logo. It's about helping businesses showcase their brand through products their teams and customers can proudly use.",
+      "Hi, I'm Harsh Vardhan Agrawal, Founder & CEO of Pango Apparels.",
+      "I started Pango Apparels with a simple idea — to make customization easy and accessible. What began with everyday winterwear has today grown into a brand offering customized corporate merchandise with your company logo to businesses across India.",
+      "For me, Pango Apparels is more than just printing a logo. It's about helping businesses showcase their brand through products their teams and customers can proudly use.",
       "With every order, we continue to learn, improve, and build with the same focus — quality products, reliable service, and easy customization.",
     ],
     quote:

@@ -12,9 +12,8 @@ import Footer from "./components/Footer";
 import { getCorporateConfig } from "@/lib/corporate-content";
 
 /**
- * Corporate subdomain landing page — PrintMine-inspired layout with the Pango
- * logo. Deliberately omits the "Best Sellers" rail and the "Inside PrintMine"
- * blog section; the founder block keeps only the "Talk to us" button.
+ * Pango Corporate subdomain landing page. Deliberately omits the "Best Sellers"
+ * rail and the blog section; the founder block keeps only the "Talk to us" button.
  *
  * Content (subdomain settings + the four homepage cards) is edited from the
  * retail admin dashboard → Manage Corporate.
