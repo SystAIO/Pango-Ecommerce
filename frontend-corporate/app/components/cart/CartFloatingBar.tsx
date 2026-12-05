@@ -14,7 +14,8 @@ export default function CartFloatingBar() {
     setDismissed(false);
   }, [lastAddedId]);
 
-  if (dismissed || items.length === 0) return null;
+  // Sample orders go straight to checkout — never show the cart bar for them.
+  if (dismissed || items.length === 0 || items.every((item) => item.isSample)) return null;
 
   const item = items.find((line) => line.id === lastAddedId) ?? items[0];
   const mrp = item.mrp * item.quantity;

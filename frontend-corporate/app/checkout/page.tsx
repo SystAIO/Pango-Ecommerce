@@ -91,6 +91,7 @@ export default function CorporateCheckout() {
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const isSampleCart = items.length > 0 && items.every((item) => item.isSample);
 
   const set = (patch: Partial<Form>) => setForm((current) => ({ ...current, ...patch }));
 
@@ -160,10 +161,12 @@ export default function CorporateCheckout() {
         <main className="site-wrap py-16">
           <div className="mx-auto max-w-xl rounded-3xl border border-emerald-200 bg-emerald-50/60 p-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <h1 className="mt-4 text-2xl font-extrabold text-[var(--ink)]">Order request received</h1>
-            <p className="mt-2 text-sm text-[var(--muted)]">
-              Your order number is <span className="font-extrabold text-[var(--ink)]">{placed.id}</span>. We&apos;ll call{" "}
-              {placed.customer.phone} to confirm the design and share the payment link.
+            <h1 className="mt-4 text-2xl font-extrabold text-[var(--ink)]">Your order has been recorded.</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Our team will be reaching out within 24 hours.
+            </p>
+            <p className="mt-3 text-xs text-[var(--muted)]">
+              Order number: <span className="font-extrabold text-[var(--ink)]">{placed.id}</span>
             </p>
             <div className="mt-6 rounded-xl bg-white p-4 text-left text-sm">
               <p className="font-extrabold text-[var(--ink)]">{placed.totals.pieces} pcs · {inr(placed.totals.total)}</p>
@@ -185,7 +188,9 @@ export default function CorporateCheckout() {
           <Link href="/" className="hover:text-[var(--orange)]">Home</Link> / <span className="font-semibold text-[var(--ink)]">Checkout</span>
         </nav>
         <h1 className="mt-4 text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">Your details</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">We need a few details to process your bulk order.</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {isSampleCart ? "We need a few details to send your sample." : "We need a few details to process your bulk order."}
+        </p>
 
         {items.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-8 text-center">
@@ -265,7 +270,7 @@ export default function CorporateCheckout() {
 
               {submitError ? <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-[11px] font-bold text-rose-700">{submitError}</p> : null}
               <button type="button" onClick={placeOrder} disabled={submitting} className="btn-accent mt-6 w-full justify-center text-sm disabled:opacity-60">
-                {submitting ? "Placing order…" : `PLACE ORDER · ${inr(totals.total)}`}
+                {submitting ? "Please wait…" : isSampleCart ? "CONTINUE" : `PLACE ORDER · ${inr(totals.total)}`}
               </button>
               <p className="mt-3 text-center text-[11px] text-[var(--muted)]">
                 Questions? Email {DEFAULT_SITE.email} or call {DEFAULT_SITE.phoneDisplay}.

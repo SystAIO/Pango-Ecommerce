@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Check, PenLine, ReceiptText, ShieldCheck, Star, Truck,
@@ -54,6 +55,7 @@ export default function ProductDetail({
   const [logoDataUrl, setLogoDataUrl] = useState("");
   const [zoom, setZoom] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
   const { addItems } = useCart();
+  const router = useRouter();
 
   const color = product.colors[colorIndex];
   const savePct = Math.round((1 - product.basePrice / product.mrp) * 100);
@@ -298,7 +300,12 @@ export default function ProductDetail({
                     additionalMessage: message,
                   }))
                 );
-                setToast(`${sampleMode ? "Sample" : `${fabric ? `${fabric} fabric, ` : ""}${count} pcs`} added to cart${voiceNoteDataUrl ? " with voice note" : ""}${message ? " with your message" : ""}`);
+                if (sampleMode) {
+                  // Samples go straight to the details form — no cart bar or drawer.
+                  router.push("/checkout");
+                  return;
+                }
+                setToast(`${fabric ? `${fabric} fabric, ` : ""}${count} pcs added to cart${voiceNoteDataUrl ? " with voice note" : ""}${message ? " with your message" : ""}`);
               }}
             />
 
