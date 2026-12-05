@@ -8,7 +8,7 @@ import { applyProductPage, getProductPages } from "@/lib/corporate-products-cont
 
 export const metadata: Metadata = {
   title: "Customized Printed Hoodies With Your Company Logo",
-  description: "Printed hoodies with your logo. 5 colours, sizes S–4XL, free design preview and bulk discounts.",
+  description: "Printed hoodies with your logo. Basic colours, sizes S–3XL, free design preview and bulk discounts.",
 };
 
 export default async function HoodiesPage({

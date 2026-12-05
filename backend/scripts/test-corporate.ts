@@ -92,6 +92,7 @@ check("round neck uses the same colours", DEFAULT_PRODUCT_PAGES.roundNeck.colors
 check("round neck fabrics are the three requested", DEFAULT_PRODUCT_PAGES.roundNeck.fabrics.join("|") === "Activewear|100% Cotton|Cotton Spandex");
 check("round neck fabric prices have seven steps", DEFAULT_PRODUCT_PAGES.roundNeck.fabricPrices["100% cotton"].join(",") === "450,427,406,385,366,348,330");
 check("four XL removed from every size list", Object.values(DEFAULT_PRODUCT_PAGES).every((page) => page.sizes.includes("4XL") === false));
+check("four XL removed from product copy", Object.values(DEFAULT_PRODUCT_PAGES).every((page) => page.details.every((line) => !line.includes("4XL"))));
 check("hoodie starts at ₹1100", DEFAULT_PRODUCT_PAGES.hoodie.basePrice === 1100);
 check("hoodie colours are black, gray, wine, navy", DEFAULT_PRODUCT_PAGES.hoodie.colors.map((c) => c.name).join(",") === "Black,Gray,Wine,Navy");
 check("hoodie prices step down about 5%", DEFAULT_PRODUCT_PAGES.hoodie.slabs.map((s) => s.price).join(",") === "1100,1045,993,943,896,851,809");
