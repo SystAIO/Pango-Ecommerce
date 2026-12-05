@@ -26,18 +26,17 @@ export const CORPORATE = {
   facebook: "https://www.facebook.com/share/153Ha4Ydf7K/?mibextid=wwXIfr",
 
   /**
-   * Founder block copy for Pango. The "about" button was intentionally removed
-   * from this section (only "Talk to us" remains).
+   * Brand story copy — no personal founder identity. The "about" button was
+   * intentionally removed from this section (only "Talk to us" remains).
    */
   founder: {
-    name: "Harsh Vardhan Agrawal",
-    role: "Founder & CEO, Pango Apparels · Dhanbad, Jharkhand",
-    badge: "Built for Indian teams",
-    image: "/images/real/founder.jpg",
+    name: "Pango Apparels",
+    role: "Customized corporate merchandise, made in India",
+    image: "/images/real/our-story.jpg",
     paragraphs: [
-      "Hi, I'm Harsh Vardhan Agrawal, Founder & CEO of Pango Apparels.",
-      "I started Pango Apparels with a simple idea — to make customization easy and accessible. What began with everyday winterwear has today grown into a brand offering customized corporate merchandise with your company logo to businesses across India.",
-      "For me, Pango Apparels is more than just printing a logo. It's about helping businesses showcase their brand through products their teams and customers can proudly use.",
+      "Pango Apparels makes customized merchandise for teams that want to look the part. From everyday winterwear to branded corporate gifts, we build products people actually want to wear.",
+      "What began as a winterwear brand has grown into a partner for businesses across India — printing company logos on hoodies, tees and more, with easy customization and no heavy minimums.",
+      "For us, it's more than just printing a logo. It's about helping businesses showcase their brand through products their teams and customers can proudly use.",
       "With every order, we continue to learn, improve, and build with the same focus — quality products, reliable service, and easy customization.",
     ],
     quote:

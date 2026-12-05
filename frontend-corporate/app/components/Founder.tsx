@@ -9,7 +9,7 @@ export default function Founder() {
     <section id="founder" className="section-pad bg-[var(--sand)]">
       <div className="site-wrap grid items-center gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-20">
         <div className="order-2 lg:order-1">
-          <p className="eyebrow">Meet the founder</p>
+          <p className="eyebrow">Our story</p>
           <h2 className="display mt-4 text-[34px] text-[var(--ink)] sm:text-[46px]">{founder.name}</h2>
           <p className="mt-3 text-sm font-semibold text-[var(--accent)]">{founder.role}</p>
 
@@ -34,9 +34,6 @@ export default function Founder() {
         <div className="order-1 lg:order-2">
           <div className="photo-frame aspect-[4/5] w-full">
             <Image src={founder.image} alt={founder.name} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-top" />
-            <span className="absolute bottom-5 left-5 rounded-full bg-white/95 px-4 py-2.5 text-xs font-bold text-[var(--ink)] shadow-lg backdrop-blur">
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />{founder.badge}
-            </span>
           </div>
         </div>
       </div>
