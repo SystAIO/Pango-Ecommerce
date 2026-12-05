@@ -68,6 +68,18 @@ check("empty fabric list is allowed", pages.roundNeck.fabrics.length === 0);
 check("unsafe gallery URL is rejected", pages.roundNeck.gallery[0] === DEFAULT_PRODUCT_PAGES.roundNeck.gallery[0]);
 check("safe gallery URL is kept", pages.roundNeck.gallery[1] === "/uploads/corporate/tee.jpg");
 check("hoodie keeps its defaults", pages.hoodie.title === DEFAULT_PRODUCT_PAGES.hoodie.title);
+const styled = mergeProductPages({
+  polo: {
+    colors: [{ name: "Coffee", hex: "7b4b2a", image: "/uploads/corporate/coffee.png", backImage: "javascript:bad" }],
+    slabs: [{ min: 2, max: 4, label: "2-4 pcs", price: 700 }],
+  },
+});
+check("colour name is editable", styled.polo.colors[0].name === "Coffee");
+check("hex is normalised", styled.polo.colors[0].hex === "#7b4b2a");
+check("colour image is editable", styled.polo.colors[0].image === "/uploads/corporate/coffee.png");
+check("unsafe back image is rejected", styled.polo.colors[0].backImage === DEFAULT_PRODUCT_PAGES.polo.colors[0].backImage);
+check("pricing slab is editable", styled.polo.slabs.length === 1 && styled.polo.slabs[0].price === 700);
+check("slab range is ordered", styled.polo.slabs[0].min === 2 && styled.polo.slabs[0].max === 4);
 
 console.log(`\n${failures === 0 ? "CORPORATE OK" : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

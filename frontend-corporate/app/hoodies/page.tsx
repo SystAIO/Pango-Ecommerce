@@ -24,6 +24,7 @@ export default async function HoodiesPage() {
         <ProductDetail
           product={view.product}
           categoryLabel={page.eyebrow}
+          slabs={view.slabs}
           gallery={view.gallery}
           ctaLabel={view.ctaLabel}
           assurance={view.assurance}

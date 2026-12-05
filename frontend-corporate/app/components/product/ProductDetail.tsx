@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Check, PenLine, ReceiptText, ShieldCheck, Star, Truck,
 } from "lucide-react";
-import type { CorporateProduct, FabricOption } from "@/lib/products";
+import type { CorporateProduct, FabricOption, PriceSlab } from "@/lib/products";
 import { useCart } from "../cart/CartContext";
 import DesignOrderPanel from "./DesignOrderPanel";
 import QuantityPanel from "./QuantityPanel";
@@ -29,6 +29,7 @@ export default function ProductDetail({
   categoryLabel,
   fabrics,
   gallery: galleryProp,
+  slabs,
   ctaLabel,
   assurance,
 }: {
@@ -36,6 +37,7 @@ export default function ProductDetail({
   categoryLabel?: string;
   fabrics?: FabricOption[];
   gallery?: string[];
+  slabs?: PriceSlab[];
   ctaLabel?: string;
   assurance?: string;
 }) {
@@ -255,10 +257,11 @@ export default function ProductDetail({
               </div>
             ) : null}
 
-            <QuantityPanel product={product} />
+            <QuantityPanel product={product} slabs={slabs} />
 
             <DesignOrderPanel
               product={product}
+              slabs={slabs}
               ctaLabel={ctaLabel}
               assurance={assurance}
               onOpenStudio={(image) => { setStudioImage(image); setStudioOpen(true); }}
@@ -276,6 +279,7 @@ export default function ProductDetail({
                     size: line.size,
                     quantity: line.quantity,
                     mrp: product.mrp,
+                    slabs: slabs ?? [],
                   }))
                 );
                 setToast(`${fabric ? `${fabric} fabric, ` : ""}${count} pcs added to cart${voiceNote ? " with voice note" : ""}${instructions ? " with instructions" : ""}`);

@@ -25,6 +25,14 @@ export type QtySlab = {
   discount: number;
 };
 
+/** Admin-editable price slab used on the corporate product pages. */
+export type PriceSlab = {
+  min: number;
+  max: number;
+  label: string;
+  price: number;
+};
+
 export type SampleVideo = {
   title: string;
   poster: string;

@@ -2,18 +2,26 @@
 
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { qtyPriceTable, qtySlabs, slabIndexFor, type CorporateProduct } from "@/lib/products";
+import { qtyPriceTable, qtySlabs, type CorporateProduct, type PriceSlab } from "@/lib/products";
 
 const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
-export default function QuantityPanel({ product }: { product: CorporateProduct }) {
+export default function QuantityPanel({
+  product,
+  slabs,
+}: {
+  product: CorporateProduct;
+  slabs?: PriceSlab[];
+}) {
   const [quantity, setQuantity] = useState(2);
-  const prices = qtyPriceTable[product.slug];
-  const index = slabIndexFor(quantity);
-  const price = prices[index];
+  const activeSlabs: PriceSlab[] = slabs && slabs.length
+    ? slabs
+    : qtySlabs.map((slab, index) => ({ ...slab, price: qtyPriceTable[product.slug][index] }));
+  const index = Math.max(0, activeSlabs.findIndex((slab) => quantity >= slab.min && quantity <= slab.max));
+  const price = activeSlabs[index]?.price ?? product.basePrice;
   const total = price * quantity;
-  const next = qtySlabs[index + 1];
-  const nextPrice = next ? prices[index + 1] : null;
+  const next = activeSlabs[index + 1];
+  const nextPrice = next?.price ?? null;
 
   return (
     <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[#fbfbfc] p-4 sm:p-5">
@@ -48,20 +56,23 @@ export default function QuantityPanel({ product }: { product: CorporateProduct }
 
       <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#98a1b0]">Quantity-wise price list</p>
       <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {qtySlabs.map((slab, slabIndex) => (
-          <button
-            key={slab.label}
-            type="button"
-            onClick={() => setQuantity(slab.min)}
-            className={`rounded-xl border px-1.5 py-2.5 text-center transition-colors ${slabIndex === index ? "border-[var(--orange)] bg-[#fff1e9]" : "border-[var(--line)] bg-white hover:border-[var(--orange)]"}`}
-          >
-            <span className="block text-[10px] font-bold text-[var(--navy)]">{slab.label}</span>
-            <span className="mt-1 block text-sm font-extrabold text-[#2c324e]">{inr(prices[slabIndex])}</span>
-            <span className={`block text-[10px] font-bold ${slab.discount === 0 ? "text-[#98a1b0]" : "text-emerald-600"}`}>
-              {slab.discount === 0 ? "Base" : `${slab.discount}% less`}
-            </span>
-          </button>
-        ))}
+        {activeSlabs.map((slab, slabIndex) => {
+          const discount = Math.max(0, Math.round((1 - slab.price / Math.max(product.basePrice, 1)) * 100));
+          return (
+            <button
+              key={`${slab.min}-${slab.max}`}
+              type="button"
+              onClick={() => setQuantity(slab.min)}
+              className={`rounded-xl border px-1.5 py-2.5 text-center transition-colors ${slabIndex === index ? "border-[var(--orange)] bg-[#fff1e9]" : "border-[var(--line)] bg-white hover:border-[var(--orange)]"}`}
+            >
+              <span className="block text-[10px] font-bold text-[var(--navy)]">{slab.label}</span>
+              <span className="mt-1 block text-sm font-extrabold text-[#2c324e]">{inr(slab.price)}</span>
+              <span className={`block text-[10px] font-bold ${discount === 0 ? "text-[#98a1b0]" : "text-emerald-600"}`}>
+                {discount === 0 ? "Base" : `${discount}% less`}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#eaf7ef] px-4 py-3">

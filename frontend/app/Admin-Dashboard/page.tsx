@@ -4,7 +4,7 @@ import {
   Users, Package, BarChart3, Settings, LogOut,
   Bell, Menu, Trash2, Edit, DollarSign, TrendingUp, Check, X, ShieldCheck, ShieldOff,
   Search, ExternalLink, Plus, RefreshCw, LayoutGrid, List, Sparkles, Image as ImageIcon, Tag,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, Layers, Truck, Star, RotateCcw, Palette, Gift, Building2, Shirt
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, Layers, Truck, Star, RotateCcw, Palette, Gift, Building2
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { BRAND_GRID, DEFAULT_BRANDS } from '@/lib/catalog';
@@ -686,6 +686,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('products');
   // Which editor is showing inside the two grouped parent tabs.
   const [customizeSub, setCustomizeSub] = useState('homepage');
+  const [corporateSub, setCorporateSub] = useState('subdomain');
   const [manageSub, setManageSub] = useState('combos');
   const [inventorySub, setInventorySub] = useState('inventory');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -820,7 +821,6 @@ const AdminDashboard = () => {
     { id: 'refunds', label: 'Refund / Return', icon: RotateCcw },
     { id: 'referrals', label: 'Referral Codes', icon: Gift },
     { id: 'corporate', label: 'Manage Corporate', icon: Building2 },
-    { id: 'corporate-products', label: 'Customize Product', icon: Shirt },
     { id: 'customize', label: 'Customize', icon: Sparkles },
     { id: 'manage-products', label: 'Manage Products', icon: Layers },
     { id: 'users', label: 'User Management', icon: Users },
@@ -831,6 +831,11 @@ const AdminDashboard = () => {
     { id: 'homepage', label: 'Customize Homepage' },
     { id: 'navbar', label: 'Customize Navbar' },
     { id: 'filters', label: 'Customize Filters' },
+  ];
+  const corporateTabs = [
+    { id: 'subdomain', label: 'Subdomain & Content' },
+    { id: 'cards', label: 'Homepage Cards' },
+    { id: 'products', label: 'Customize Product' },
   ];
   const manageTabs = [
     { id: 'combos', label: 'Combo Products' },
@@ -1465,8 +1470,7 @@ const AdminDashboard = () => {
               {activeTab === 'reviews' && 'Review Ratings'}
               {activeTab === 'refunds' && 'Refund / Return'}
               {activeTab === 'referrals' && 'Referral Codes'}
-              {activeTab === 'corporate' && 'Manage Corporate'}
-              {activeTab === 'corporate-products' && 'Customize Product'}
+              {activeTab === 'corporate' && (corporateTabs.find((t) => t.id === corporateSub)?.label ?? 'Manage Corporate')}
               {activeTab === 'customize' && (customizeTabs.find((t) => t.id === customizeSub)?.label ?? 'Customize')}
               {activeTab === 'manage-products' && (manageTabs.find((t) => t.id === manageSub)?.label ?? 'Manage Products')}
               {activeTab === 'users' && 'User Directory & Roles'}
@@ -2280,8 +2284,13 @@ const AdminDashboard = () => {
           {activeTab === 'reviews' && <ReviewManager />}
           {activeTab === 'refunds' && <RefundManager />}
           {activeTab === 'referrals' && <ReferralEditor />}
-          {activeTab === 'corporate' && <CorporateEditor />}
-          {activeTab === 'corporate-products' && <CorporateProductEditor />}
+          {/* ═══ PARENT TAB: MANAGE CORPORATE ═══ */}
+          {activeTab === 'corporate' && (
+            <SubTabs tabs={corporateTabs} active={corporateSub} onChange={setCorporateSub} />
+          )}
+          {activeTab === 'corporate' && corporateSub === 'subdomain' && <CorporateEditor section="site" />}
+          {activeTab === 'corporate' && corporateSub === 'cards' && <CorporateEditor section="cards" />}
+          {activeTab === 'corporate' && corporateSub === 'products' && <CorporateProductEditor />}
 
           {/* ═══════════════════════════════════════════════════════════
               PARENT TAB: CUSTOMIZE — secondary navigation

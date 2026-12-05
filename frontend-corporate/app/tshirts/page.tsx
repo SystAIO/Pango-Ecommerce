@@ -33,6 +33,7 @@ export default async function TShirtsPage({
           product={view.product}
           categoryLabel={page.eyebrow}
           fabrics={view.fabrics}
+          slabs={view.slabs}
           gallery={view.gallery}
           ctaLabel={view.ctaLabel}
           assurance={view.assurance}

@@ -3,15 +3,14 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ShoppingCart, Trash2, X } from "lucide-react";
-import { CHECKOUT_DISCOUNT_PERCENT, inr } from "@/lib/cart";
-import { qtyPriceTable, slabIndexFor } from "@/lib/products";
+import { cartLinePrice, CHECKOUT_DISCOUNT_PERCENT, inr } from "@/lib/cart";
 import { useCart } from "./CartContext";
 
 export default function CartDrawer() {
   const router = useRouter();
   const { items, totals, isOpen, closeCart, removeItem } = useCart();
-  const linePrice = (slug: (typeof items)[number]["productSlug"], quantity: number) =>
-    qtyPriceTable[slug][slabIndexFor(Math.max(totals.pieces, 2))] * quantity;
+  const linePrice = (item: (typeof items)[number]) =>
+    cartLinePrice(item, Math.max(totals.pieces, 2)) * item.quantity;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,7 +79,7 @@ export default function CartDrawer() {
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-3">
                     <span className="text-[11px] text-slate-400 line-through">{inr(item.mrp * item.quantity)}</span>
-                    <span className="text-base font-extrabold text-[var(--ink)]">{inr(linePrice(item.productSlug, item.quantity))}</span>
+                    <span className="text-base font-extrabold text-[var(--ink)]">{inr(linePrice(item))}</span>
                   </div>
                 </div>
               ))}

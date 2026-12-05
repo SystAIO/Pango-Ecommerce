@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import { ArrowUpRight, Check, CloudUpload, Mic, Minus, Plus, ShieldCheck } from "lucide-react";
-import { qtyPriceTable, slabIndexFor, type CorporateProduct } from "@/lib/products";
+import { qtyPriceTable, qtySlabs, type CorporateProduct, type PriceSlab } from "@/lib/products";
 
 const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
-export default function DesignOrderPanel({ product, ctaLabel, assurance, onOpenStudio, onAddToCart }: {
+export default function DesignOrderPanel({ product, slabs, ctaLabel, assurance, onOpenStudio, onAddToCart }: {
   product: CorporateProduct;
+  slabs?: PriceSlab[];
   ctaLabel?: string;
   assurance?: string;
   onOpenStudio: (image?: string) => void;
@@ -23,8 +24,15 @@ export default function DesignOrderPanel({ product, ctaLabel, assurance, onOpenS
   const audioInput = useRef<HTMLInputElement>(null);
 
   const total = Object.values(sizeQty).reduce((sum, value) => sum + value, 0);
-  const slabIndex = slabIndexFor(Math.max(total, 2));
-  const perPiece = qtyPriceTable[product.slug][slabIndex];
+  const activeSlabs: PriceSlab[] = slabs && slabs.length
+    ? slabs
+    : qtySlabs.map((slab, index) => ({ ...slab, price: qtyPriceTable[product.slug][index] }));
+  const orderedPieces = Math.max(total, 2);
+  const slabIndex = Math.max(
+    0,
+    activeSlabs.findIndex((slab) => orderedPieces >= slab.min && orderedPieces <= slab.max)
+  );
+  const perPiece = activeSlabs[slabIndex]?.price ?? product.basePrice;
   const items = product.sizes.filter((size) => sizeQty[size.label] > 0).map((size) => ({ size: size.label, quantity: sizeQty[size.label] }));
 
   const readFile = (file: File | undefined, callback: (data: string) => void) => {

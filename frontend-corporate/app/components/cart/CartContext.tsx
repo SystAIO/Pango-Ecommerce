@@ -15,6 +15,11 @@ import {
   type CartTotals,
   type NewCartItem,
 } from "@/lib/cart";
+import { qtyPriceTable, qtySlabs, type PriceSlab } from "@/lib/products";
+
+/** Old carts saved before pricing became editable have no slab snapshot. */
+const defaultSlabs = (slug: CartItem["productSlug"]): PriceSlab[] =>
+  qtySlabs.map((slab, index) => ({ ...slab, price: qtyPriceTable[slug][index] }));
 
 const STORAGE_KEY = "pango-corporate-cart";
 
@@ -50,7 +55,14 @@ export default function CartProvider({ children }: { children: React.ReactNode }
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CartItem[];
-        if (Array.isArray(parsed)) setItems(parsed);
+        if (Array.isArray(parsed)) {
+          setItems(
+            parsed.map((item) => ({
+              ...item,
+              slabs: item.slabs?.length ? item.slabs : defaultSlabs(item.productSlug),
+            }))
+          );
+        }
       }
     } catch {
       /* private mode / disabled storage — cart still works in memory */
@@ -69,10 +81,14 @@ export default function CartProvider({ children }: { children: React.ReactNode }
 
   const addItems = useCallback((incoming: NewCartItem[]) => {
     if (!incoming.length) return;
-    const keys = incoming.map(cartItemKey);
+    const lines = incoming.map((line) => ({
+      ...line,
+      slabs: line.slabs?.length ? line.slabs : defaultSlabs(line.productSlug),
+    }));
+    const keys = lines.map(cartItemKey);
     setItems((current) => {
       const next = [...current];
-      incoming.forEach((line, position) => {
+      lines.forEach((line, position) => {
         const id = keys[position];
         const index = next.findIndex((item) => item.id === id);
         if (index >= 0) {

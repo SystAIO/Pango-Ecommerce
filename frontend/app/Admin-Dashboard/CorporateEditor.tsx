@@ -19,8 +19,6 @@ import {
   type CorporateSiteConfig,
 } from "@/lib/corporate-config";
 
-type Section = "site" | "cards";
-
 function cloneDefaults(): CorporateConfig {
   return {
     site: { ...DEFAULT_CORPORATE_CONFIG.site },
@@ -130,9 +128,8 @@ function ImageField({
   );
 }
 
-export default function CorporateEditor() {
+export default function CorporateEditor({ section }: { section: "site" | "cards" }) {
   const [config, setConfig] = useState<CorporateConfig>(cloneDefaults);
-  const [section, setSection] = useState<Section>("site");
   const [notice, setNotice] = useState("");
   const ref = useRef(config);
   ref.current = config;
@@ -260,23 +257,6 @@ export default function CorporateEditor() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
-          {([
-            ["site", "Subdomain & Content"],
-            ["cards", `Homepage Cards (${config.cards.length})`],
-          ] as [Section, string][]).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSection(id)}
-              className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-                section === id
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
           <button
             type="button"
             onClick={() => patch(cloneDefaults())}

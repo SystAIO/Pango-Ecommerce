@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Image as ImageIcon, Package, RotateCcw, Upload } from "lucide-react";
+import { Image as ImageIcon, Package, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
 import {
   DEFAULT_PRODUCT_PAGES,
   PAGE_KEYS,
   type CorporateProductKey,
   type CorporateProductsConfig,
+  type PriceSlabConfig,
+  type ProductColorConfig,
   type ProductPageConfig,
 } from "@/lib/corporate-products-config";
 
@@ -15,7 +17,18 @@ type Child = "polo" | "roundNeck";
 
 function cloneDefaults(): CorporateProductsConfig {
   return Object.fromEntries(
-    PAGE_KEYS.map((key) => [key, { ...DEFAULT_PRODUCT_PAGES[key] }])
+    PAGE_KEYS.map((key) => {
+      const page = DEFAULT_PRODUCT_PAGES[key];
+      return [key, {
+        ...page,
+        gallery: [...page.gallery],
+        colors: page.colors.map((color) => ({ ...color })),
+        fabrics: [...page.fabrics],
+        slabs: page.slabs.map((slab) => ({ ...slab })),
+        sizes: [...page.sizes],
+        details: [...page.details],
+      }];
+    })
   ) as CorporateProductsConfig;
 }
 
@@ -203,6 +216,31 @@ export default function CorporateProductEditor() {
     patchCurrent({ gallery });
   };
 
+  const setColor = (index: number, values: Partial<ProductColorConfig>) => {
+    patchCurrent({ colors: page.colors.map((color, i) => (i === index ? { ...color, ...values } : color)) });
+  };
+  const addColor = () => {
+    patchCurrent({
+      colors: [
+        ...page.colors,
+        { name: "New colour", hex: "#2f8a4d", image: "", backImage: "" },
+      ],
+    });
+  };
+  const removeColor = (index: number) => {
+    patchCurrent({ colors: page.colors.filter((_, i) => i !== index) });
+  };
+
+  const setSlab = (index: number, values: Partial<PriceSlabConfig>) => {
+    patchCurrent({ slabs: page.slabs.map((slab, i) => (i === index ? { ...slab, ...values } : slab)) });
+  };
+  const addSlab = () => {
+    patchCurrent({ slabs: [...page.slabs, { min: 100, max: 200, label: "100-200 pcs", price: 450 }] });
+  };
+  const removeSlab = (index: number) => {
+    patchCurrent({ slabs: page.slabs.filter((_, i) => i !== index) });
+  };
+
   const label = useMemo(() => {
     if (key === "polo") return "Polo T-Shirt";
     if (key === "roundNeck") return "Round Neck T-Shirt";
@@ -218,8 +256,8 @@ export default function CorporateProductEditor() {
             <h3 className="text-base font-black text-slate-900">Customize Product</h3>
             <p className="mt-1 max-w-2xl text-[11px] text-slate-500">
               Edit the corporate product pages: T Shirt → Polo / Round Neck, and Hoodie. Titles,
-              prices, ratings, fabrics, sizes, gallery images, pointers and CTAs are all editable.
-              Changes save automatically.
+              prices, ratings, gallery images, colours, fabric types, pricing slabs, sizes, detail
+              bullets and CTAs are all editable. Changes save automatically.
             </p>
           </div>
         </div>
@@ -304,6 +342,75 @@ export default function CorporateProductEditor() {
               />
             ))}
           </div>
+        </div>
+
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 className="text-xs font-black uppercase tracking-wide text-slate-700">Choose colour</h4>
+            <button type="button" onClick={addColor} className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-[11px] font-bold text-orange-700 hover:bg-orange-100">
+              <Plus className="h-3.5 w-3.5" /> Add colour
+            </button>
+          </div>
+          <div className="mt-3 space-y-3">
+            {page.colors.map((color, index) => (
+              <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:grid-cols-[1fr_100px_1fr_1fr_auto]">
+                <input
+                  value={color.name}
+                  onChange={(event) => setColor(index, { name: event.target.value })}
+                  placeholder="Colour name"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-orange-500"
+                />
+                <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-bold text-slate-500">
+                  <input
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(color.hex) ? color.hex : "#000000"}
+                    onChange={(event) => setColor(index, { hex: event.target.value })}
+                    className="h-7 w-8 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                  <span className="font-mono uppercase">{color.hex}</span>
+                </label>
+                <input
+                  value={color.image}
+                  onChange={(event) => setColor(index, { image: event.target.value })}
+                  placeholder="Front image URL"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-orange-500"
+                />
+                <input
+                  value={color.backImage}
+                  onChange={(event) => setColor(index, { backImage: event.target.value })}
+                  placeholder="Back image URL"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-orange-500"
+                />
+                <button type="button" onClick={() => removeColor(index)} aria-label="Remove colour" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] text-slate-400">Front/back images can be uploaded in Gallery above or pasted as /uploads/… or https:// URLs.</p>
+        </div>
+
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 className="text-xs font-black uppercase tracking-wide text-slate-700">Pricing slabs</h4>
+            <button type="button" onClick={addSlab} className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-[11px] font-bold text-orange-700 hover:bg-orange-100">
+              <Plus className="h-3.5 w-3.5" /> Add slab
+            </button>
+          </div>
+          <div className="mt-3 space-y-3">
+            {page.slabs.map((slab, index) => (
+              <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:grid-cols-[70px_70px_1fr_100px_auto]">
+                <input type="number" value={slab.min} onChange={(event) => setSlab(index, { min: Number(event.target.value) || 1 })} aria-label="Min pieces" className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-orange-500" />
+                <input type="number" value={slab.max} onChange={(event) => setSlab(index, { max: Number(event.target.value) || 1 })} aria-label="Max pieces" className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-orange-500" />
+                <input value={slab.label} onChange={(event) => setSlab(index, { label: event.target.value })} placeholder="Label" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-orange-500" />
+                <input type="number" value={slab.price} onChange={(event) => setSlab(index, { price: Number(event.target.value) || 1 })} aria-label="Price per piece" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-orange-500" />
+                <button type="button" onClick={() => removeSlab(index)} aria-label="Remove slab" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] text-slate-400">Min pieces · Max pieces · Label · Price per piece. More pieces in the cart move every line to a cheaper slab.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
