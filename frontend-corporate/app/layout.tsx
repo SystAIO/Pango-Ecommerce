@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CORPORATE } from "@/lib/site";
+import AuthProvider from "./context/AuthContext";
 import CartProvider from "./components/cart/CartContext";
 import CartDrawer from "./components/cart/CartDrawer";
 import CartFloatingBar from "./components/cart/CartFloatingBar";
@@ -40,11 +41,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <CartProvider>
-          {children}
-          <CartFloatingBar />
-          <CartDrawer />
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            {children}
+            <CartFloatingBar />
+            <CartDrawer />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

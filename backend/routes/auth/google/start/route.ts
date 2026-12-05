@@ -1,8 +1,12 @@
 import {
   googleAuthorizeUrl,
   googlePkce,
+  corporateHostname,
+  isCorporateHost,
   isGoogleConfigured,
   newState,
+  requestHost,
+  siteForHost,
 } from "../../../../lib/google-auth";
 import { Router, type Request, type Response } from "express";
 
@@ -18,7 +22,10 @@ const cookieOptions = {
 
 /** GET /api/auth/google/start */
 router.get("/", (req: Request, res: Response) => {
-  const site = String(process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
+  const host = requestHost(req);
+  const corporate = req.query.app === "corporate" || isCorporateHost(host);
+  const effectiveHost = corporate ? corporateHostname() : host;
+  const site = siteForHost(effectiveHost);
   if (!isGoogleConfigured()) {
     return res.redirect(`${site}/login?error=google_not_configured`);
   }
@@ -29,9 +36,10 @@ router.get("/", (req: Request, res: Response) => {
   if (next.startsWith("/") && !next.startsWith("//")) {
     res.cookie("google_oauth_next", next, cookieOptions);
   }
+  if (corporate) res.cookie("google_oauth_site", "corporate", cookieOptions);
   res.cookie("google_oauth_state", state, cookieOptions);
   res.cookie("google_oauth_verifier", verifier, cookieOptions);
-  return res.redirect(googleAuthorizeUrl(state, challenge));
+  return res.redirect(googleAuthorizeUrl(state, challenge, effectiveHost));
 });
 
 export default router;

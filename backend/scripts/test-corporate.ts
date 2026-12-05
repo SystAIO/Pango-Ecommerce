@@ -8,6 +8,7 @@ import {
   mergeProductPages,
 } from "../lib/corporate-products-config";
 import { sanitiseCorporateOrder } from "../lib/corporate-orders";
+import { googleRedirectUri, isCorporateHost, siteForHost } from "../lib/google-auth";
 
 let failures = 0;
 const check = (label: string, pass: boolean) => {
@@ -98,6 +99,12 @@ check("logo data URL is kept", order?.logoDataUrl.startsWith("data:image/png") =
 check("unsafe voice note is rejected", order?.voiceNoteDataUrl === "");
 check("additional message is stored", order?.additionalMessage === "Blue logo please");
 check("order without contact is rejected", sanitiseCorporateOrder({ items: [{}] }) === null);
+
+console.log("\ncorporate google oauth");
+check("corporate host is recognised", isCorporateHost("corporate.pangoapparels.com"));
+check("corporate host maps to corporate site", siteForHost("corporate.pangoapparels.com").includes("corporate.pangoapparels.com"));
+check("corporate callback URI is used", googleRedirectUri("corporate.pangoapparels.com").includes("corporate.pangoapparels.com/api/auth/google/callback"));
+check("unknown host falls back to retail", !siteForHost("evil.example.com").includes("corporate"));
 
 console.log(`\n${failures === 0 ? "CORPORATE OK" : `${failures} FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

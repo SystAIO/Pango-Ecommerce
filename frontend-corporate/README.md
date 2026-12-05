@@ -40,6 +40,26 @@ npm run build
 5. **Environment:** create `frontend-corporate/.env.local` with
    `BACKEND_URL=http://127.0.0.1:4100`.
 
+## Authentication
+
+The corporate app uses the same backend auth API as the retail store, but keeps
+its own session cookie on `corporate.pangoapparels.com`. Pages: `/login`,
+`/signup`, `/verify-email`, `/forgot-password`, `/reset-password`. **BUY NOW** in
+the cart drawer sends guests to `/login?next=/checkout` and signed-in users
+straight to `/checkout`. The navbar account pill shows the signed-in user and a
+log-out action.
+
+Google sign-in works from the corporate host too. The backend derives the
+callback URI from the incoming host (cookie `google_oauth_site` + `app=corporate`
+on the start link), so:
+
+1. Add `https://corporate.pangoapparels.com/api/auth/google/callback` to the
+   OAuth client's **Authorized redirect URIs** in Google Cloud Console.
+2. Optionally set `CORPORATE_FRONTEND_URL=https://corporate.pangoapparels.com`
+   in `backend/.env` (this is already the default).
+3. Keep the accounts in the OAuth consent screen's **Test users** while the app
+   is in Testing mode.
+
 ## Deploy
 
 ```bash

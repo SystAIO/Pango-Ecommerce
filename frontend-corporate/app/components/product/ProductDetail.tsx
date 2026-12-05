@@ -16,7 +16,7 @@ import type { DesignState } from "../studio/types";
 import SeeItInAction from "./SeeItInAction";
 import ReviewModal from "./ReviewModal";
 
-const inr = (value: number) => `â‚¹${value.toLocaleString("en-IN")}`;
+const inr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
 const sampleReviews = [
   { name: "Rohit Sharma", place: "Pune", text: "Logo print was sharp and the fabric felt premium. The whole team loved it.", image: "/images/real/team-highfive.jpg" },

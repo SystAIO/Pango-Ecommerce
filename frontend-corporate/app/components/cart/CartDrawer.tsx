@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { ShoppingCart, Trash2, X } from "lucide-react";
 import { cartLinePrice, CHECKOUT_DISCOUNT_PERCENT, inr } from "@/lib/cart";
 import { useCart } from "./CartContext";
+import { useAuth } from "../../context/AuthContext";
 
 export default function CartDrawer() {
   const router = useRouter();
   const { items, totals, isOpen, closeCart, removeItem } = useCart();
+  const { user } = useAuth();
   const linePrice = (item: (typeof items)[number]) =>
     cartLinePrice(item, Math.max(totals.pieces, 2)) * item.quantity;
 
@@ -100,7 +102,10 @@ export default function CartDrawer() {
             </div>
             <button
               type="button"
-              onClick={() => { closeCart(); router.push("/checkout"); }}
+              onClick={() => {
+                closeCart();
+                router.push(user ? "/checkout" : "/login?next=%2Fcheckout");
+              }}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#101828] px-5 py-4 text-sm font-extrabold text-white transition-colors hover:bg-black"
             >
               BUY NOW <span className="text-lg">›</span>

@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  ArrowUpRight, ChevronDown, Clock3, Gift, Menu, ReceiptText, Search, ShoppingBag, Truck, X,
+  ArrowUpRight, ChevronDown, Clock3, Gift, LogOut, Menu, ReceiptText, Search, ShoppingBag, Truck, User, X,
 } from "lucide-react";
 import { DEFAULT_SITE, type CorporateSite } from "@/lib/corporate-content";
 import { useCart } from "./cart/CartContext";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
-  { label: "Corporate", href: "/" },
   { label: "T-Shirt", href: "/tshirts" },
   { label: "Hoodies", href: "/hoodies" },
 ];
@@ -32,6 +32,8 @@ export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }
   const [open, setOpen] = useState(false);
   const [tshirtOpen, setTshirtOpen] = useState(false);
   const { count, openCart } = useCart();
+  const { user, loading: authLoading, logout } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50">
@@ -111,6 +113,42 @@ export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }
                 <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">{count}</span>
               ) : null}
             </button>
+            {!authLoading ? (
+              user ? (
+                <div className="relative hidden sm:block">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((value) => !value)}
+                    aria-expanded={accountOpen}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[var(--navy-2)]"
+                  >
+                    <User className="h-3.5 w-3.5" /> {user.name?.split(" ")[0] || "Account"}
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${accountOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {accountOpen ? (
+                    <div className="absolute right-0 top-full z-[70] w-60 pt-2">
+                      <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-white shadow-xl">
+                        <div className="border-b border-[var(--line)] px-4 py-3">
+                          <p className="truncate text-xs font-extrabold text-[var(--ink)]">{user.name}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-[var(--muted)]">{user.email}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setAccountOpen(false); void logout(); }}
+                          className="flex w-full items-center gap-2 px-4 py-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--mist)]"
+                        >
+                          <LogOut className="h-4 w-4 text-[var(--accent)]" /> Log out
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <Link href="/login" className="hidden rounded-full bg-[var(--navy)] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[var(--navy-2)] sm:inline-block">
+                  Login
+                </Link>
+              )
+            ) : null}
             <button
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -152,6 +190,23 @@ export default function Header({ site = DEFAULT_SITE }: { site?: CorporateSite }
                   ) : null}
                 </div>
               ))}
+              <div className="border-t border-[var(--line)] pt-3">
+                {user ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold text-[var(--ink)]">{user.name}</p>
+                      <p className="truncate text-[11px] text-[var(--muted)]">{user.email}</p>
+                    </div>
+                    <button type="button" onClick={() => void logout()} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-2 text-[11px] font-bold text-[var(--ink)]">
+                      <LogOut className="h-3.5 w-3.5" /> Log out
+                    </button>
+                  </div>
+                ) : (
+                  <Link href="/login" onClick={() => setOpen(false)} className="flex items-center justify-between text-sm font-extrabold text-[var(--ink)]">
+                    Sign In / Register <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
+                  </Link>
+                )}
+              </div>
             </div>
           </nav>
         ) : null}

@@ -2,7 +2,13 @@ import bcrypt from "bcryptjs";
 import { db } from "../../../../lib/db";
 import { generateToken, nameFromEmail } from "../../../../lib/auth";
 import { num } from "../../../../lib/supabase";
-import { exchangeGoogleCode } from "../../../../lib/google-auth";
+import {
+  corporateHostname,
+  exchangeGoogleCode,
+  isCorporateHost,
+  requestHost,
+  siteForHost,
+} from "../../../../lib/google-auth";
 import { findUserByGoogleSub, linkGoogleAccount } from "../../../../lib/auth-tokens";
 import { Router, type Request, type Response } from "express";
 
@@ -12,11 +18,15 @@ function clearOAuthCookies(res: Response) {
   res.clearCookie("google_oauth_state", { path: "/" });
   res.clearCookie("google_oauth_verifier", { path: "/" });
   res.clearCookie("google_oauth_next", { path: "/" });
+  res.clearCookie("google_oauth_site", { path: "/" });
 }
 
 /** GET /api/auth/google/callback?code=…&state=… */
 router.get("/", async (req: Request, res: Response) => {
-  const site = String(process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
+  const host = requestHost(req);
+  const corporate = req.cookies?.google_oauth_site === "corporate" || isCorporateHost(host);
+  const effectiveHost = corporate ? corporateHostname() : host;
+  const site = siteForHost(effectiveHost);
   const code = String(req.query.code ?? "");
   const state = String(req.query.state ?? "");
   const savedState = String(req.cookies?.google_oauth_state ?? "");
@@ -35,7 +45,7 @@ router.get("/", async (req: Request, res: Response) => {
   clearOAuthCookies(res);
 
   try {
-    const profile = await exchangeGoogleCode(code, verifier);
+    const profile = await exchangeGoogleCode(code, verifier, effectiveHost);
     // Google is authoritative about the email it returns. Some accounts omit
     // the email_verified claim, which must not block a first-time sign-in.
     if (!profile) {

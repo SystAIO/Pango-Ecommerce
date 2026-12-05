@@ -1,12 +1,52 @@
 /** Google OAuth 2.0 authorization-code flow with PKCE (no extra dependency). */
 import { createHash, randomBytes } from "node:crypto";
 
+const retailSite = () => String(process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
+const corporateSite = () => String(process.env.CORPORATE_FRONTEND_URL || "https://corporate.pangoapparels.com").replace(/\/$/, "");
+
 export function googleConfig() {
   const clientId = process.env.GOOGLE_CLIENT_ID || "";
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET || "";
-  const frontend = String(process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${frontend}/api/auth/google/callback`;
-  return { clientId, clientSecret, redirectUri };
+  return { clientId, clientSecret, redirectUri: googleRedirectUri() };
+}
+
+/** The Next.js rewrite proxies /api/* — use the forwarded host, not 127.0.0.1. */
+export function requestHost(req: {
+  headers: Record<string, unknown>;
+  hostname?: string;
+}): string {
+  const forwarded = req.headers["x-forwarded-host"];
+  const value = Array.isArray(forwarded)
+    ? forwarded[0]
+    : typeof forwarded === "string" ? forwarded.split(",")[0] : "";
+  return String(value || req.hostname || "").trim();
+}
+
+export const corporateHostname = () => new URL(corporateSite()).hostname;
+
+export function isCorporateHost(host?: string): boolean {
+  return String(host ?? "").toLowerCase().split(":")[0] === corporateHostname();
+}
+
+/** Map the incoming public host to a trusted site origin (no open redirects). */
+export function siteForHost(host?: string): string {
+  const retail = retailSite();
+  const corporate = corporateSite();
+  const key = String(host ?? "").toLowerCase().split(":")[0];
+  const retailHost = new URL(retail).hostname;
+  const corporateHost = new URL(corporate).hostname;
+  if (key === retailHost || key === `www.${retailHost.replace(/^www\./, "")}`) return retail;
+  if (key === corporateHost) return corporate;
+  return retail;
+}
+
+/** Google must see the same redirect_uri at /start and /callback. */
+export function googleRedirectUri(host?: string): string {
+  const corporate = corporateSite();
+  if (host && host.toLowerCase().split(":")[0] === new URL(corporate).hostname) {
+    return `${corporate}/api/auth/google/callback`;
+  }
+  return process.env.GOOGLE_REDIRECT_URI || `${retailSite()}/api/auth/google/callback`;
 }
 
 export const isGoogleConfigured = () => {
@@ -27,8 +67,9 @@ export function newState(): string {
   return randomBytes(16).toString("hex");
 }
 
-export function googleAuthorizeUrl(state: string, codeChallenge: string): string {
-  const { clientId, redirectUri } = googleConfig();
+export function googleAuthorizeUrl(state: string, codeChallenge: string, host?: string): string {
+  const { clientId } = googleConfig();
+  const redirectUri = googleRedirectUri(host);
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
@@ -52,9 +93,11 @@ export type GoogleProfile = {
 
 export async function exchangeGoogleCode(
   code: string,
-  codeVerifier: string
+  codeVerifier: string,
+  host?: string
 ): Promise<GoogleProfile | null> {
-  const { clientId, clientSecret, redirectUri } = googleConfig();
+  const { clientId, clientSecret } = googleConfig();
+  const redirectUri = googleRedirectUri(host);
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
